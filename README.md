@@ -1,1 +1,83 @@
-# a-hard-knicks-life
+# It's a Hard Knicks Life!
+
+A continuous, section-based MSG ticket price heatmap with selected-ticket affordability stories for the 2026–27 Knicks home-game sequence.
+
+## Run and preview
+
+Open `MSG_ticket_heatmap.html` for the self-contained local build, or serve this source folder with `python3 -m http.server 8765`.
+
+- Normal exhibition: `index.html` (starts at game 1, all 41 chronological games).
+- Christmas prototype: `?game=15`.
+- Christmas development controls: `?game=15&dev=1`.
+- Pause at a specific point: `?game=15&offset=21&paused=1`.
+- Extreme-value check: `?game=25&offset=17.5&paused=1`.
+
+The development-only panel selects a game, replays, scrubs, pauses, and adjusts each phase duration. Timing edits last for that browser session. Change `DEFAULT_DURATIONS` in `comparison.js` for persistent defaults. Regular exhibition mode has no extra audience controls.
+
+## Timing and synchronization
+
+The single existing requestAnimationFrame clock drives rotation, heatmap transition, camera, ticket, earnings, and game counter. The 14 minimum-wage games use:
+
+| Phase | Seconds |
+| --- | ---: |
+| Establish arena | 3 |
+| Focus section | 2 |
+| Ticket reveal | 4 |
+| Introduce wage | 3 |
+| Accumulate earnings | 7 |
+| Hold takeaway | 6 |
+| Return to arena | 2 |
+
+That is 27 seconds per story, followed by the existing 0.9-second color transition. Other games remain 18 seconds plus transition. Total loop: 900.9 seconds (15 minutes, 0.9 seconds). Each game completes one rotation. Camera zoom follows the selected section during the narrative and returns to the original fixed orientation. No narrative timers are allocated. Hidden tabs pause the exhibition clock.
+
+## Data and precision
+
+`knicks_minimum_wage.json` is the supplied 14-row supplement, unchanged; `comparison-data.js` embeds that same content for offline use. `comparison.js` joins by exact date and normalized opponent, including the original `NBA Cup:` prefix. Duplicate assignments, invalid tickets, opponent mismatches, or unmapped sections are reported and skipped safely.
+
+The heatmap and stat line still use the original section median dataset. The selected ticket uses only the supplementary section and price; it does not overwrite a heatmap median or reselect a ticket. Low/high ticket observations and section medians are distinct inputs and need not agree.
+
+Labor uses the user-specified fixed benchmark, **$17/hour**, 8-hour days and 40-hour weeks. It is gross earnings, not disposable income. Earnings interpolate in integer cents and stop at the exact supplied price. Hours/day/week conversions use unrounded price / wage, then display one decimal. The supplied derived values are validated within rounding tolerance. Workday/week blocks represent exact hours, including partial final blocks. Up to 30 marks are shown; larger values group multiple whole units per mark. The Lakers and Warriors $14,984.29 prices remain unchanged and under review by the project authors. They do not change or extend the existing $200–$12,000 heatmap legend.
+
+## Files
+
+- `app.js`: Three.js scene, section focus shader, camera, single exhibition clock, game controls and opt-in preview UI.
+- `comparison.js`: pure validation, timeline, phase states, and earnings/block arithmetic.
+- `story-view.js`: reusable physical-ticket reveal/return with the minimum-wage middle sequence.
+- `story.css`: ticket perforations, decorative nonfunctional barcode, typography, work blocks and exhibition layout.
+- `comparison-data.js`, `knicks_minimum_wage.json`: supplementary comparison input.
+- `index.html`: original arena layout and new module/style includes.
+- `data.js`, `model.js`, `mapping.js`, `textures.js`, `three.js`: original pricing, detailed geometry, approximate mapping, embedded textures and Three.js runtime, preserved.
+
+## Adding the other comparison types
+
+Do not assign extra comparisons to a game. Append each game's one assigned row to `window.MSG_COMPARISONS`, retaining `eventDate`, `opponent`, `comparisonType`, `priceType`, `section`, and `ticketPrice` plus its comparison-specific fields. Do not reuse minimum-wage formulas for the other comparisons.
+
+Before `app.js`, define an adapter in `window.MSG_COMPARISON_ADAPTERS` keyed by `median_income` or `opponent_arena`:
+
+```js
+window.MSG_COMPARISON_ADAPTERS = {
+  opponent_arena: {
+    prepare(row, slots) {
+      // Populate slots.copy, slots.takeaway, slots.footer with this comparison's DOM.
+      // Assign user/data text with textContent.
+    },
+    render(row, state, slots) {
+      // Derive the middle animation from state.phase/progress; no timers.
+      // Control slot visibility/opacity. The common ticket and camera are already driven.
+    },
+    reset() { /* release any adapter-specific state */ }
+  }
+};
+```
+
+All registered types reuse the same selected-section mask, projected origin, camera zoom, physical-ticket shell, return transition, and chronological scheduler. Unregistered types keep the ordinary arena view. The existing minimum-wage renderer is the default; no median-income or opposing-arena calculations are implemented.
+
+## Physical lighting
+
+No hardware/lighting transport was present in the inspected project. `window.MSG_EXHIBITION_STATE` exposes the active zero-based game, date, next game, rotation angle, heatmap blend, section, phase, and focus amount. An optional `window.MSG_LIGHTING.update(state)` hook is called from the same render frame. This is a synchronization interface, not a tested hardware integration. A lighting bridge should use this shared clock, especially because story games now last longer.
+
+## Placement limits and validation
+
+Section positions reuse the existing user-overlay alignment, not surveyed boundaries. The focus texture uses the existing nearest-anchor blending, and the origin marker is placed on the nearest mapped seating geometry. Bridge/balcony sections such as 420 inherit the original upper-surface approximation. No row or seat number is invented. The original unplaced heatmap sections (205, 228, 229) remain unplaced.
+
+Verified: all 14 date/opponent joins and displayed ticket prices/hours in the browser; Christmas ticket, labor and takeaway frames; $14,984.29 workweek layout; return/next-game reset; no browser errors. Pure tests cover all 41 game boundaries, 100 loop cycles, source preservation, exact earnings, partial blocks, missing/invalid assignments and unsupported comparison fallback. Projection/physical LED hardware still needs exhibition testing.

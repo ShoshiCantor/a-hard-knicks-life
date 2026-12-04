@@ -1,0 +1,54 @@
+'use strict';
+// Pure, clock-driven comparison model. No timers and no mutations to price data.
+(function(scope){
+ const PHASES=['establish','focus','ticket','question','labor','takeaway','return'];
+ const DEFAULT_DURATIONS=[3,2,4,3,7,6,2];
+ const categories={low:'Cheapest observed ticket within the analyzed data',median:'Representative section median price',high:'Highest observed ticket price within the analyzed data'};
+ const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);};
+ function opponentOf(name){return name.replace(/^NBA Cup:\s*/i,'').replace(/ at New York Knicks$/i,'').trim().toLowerCase();}
+ function join(games,rows,anchors){
+  const byGame=new Map(),errors=[];
+  for(const r of Array.isArray(rows)?rows:[]){
+   if(!r||typeof r!=='object'){errors.push({error:'Invalid comparison row'});continue;}
+   const matches=games.map((g,i)=>({g,i})).filter(x=>x.g.eventDate===r.eventDate);
+   let error=matches.length!==1?'Date does not uniquely match a game':null;
+   const m=matches[0];
+   if(!error&&opponentOf(m.g.eventName)!==String(r.opponent).trim().toLowerCase())error='Opponent does not match';
+   if(!error&&byGame.has(m.i))error='More than one comparison assigned';
+   if(!error&&(!categories[r.priceType]||!Number.isFinite(r.ticketPrice)||r.ticketPrice<=0))error='Invalid ticket';
+   if(!error&&r.comparisonType==='minimum_wage'&&r.hourlyWage!==17)error='Unexpected wage benchmark';
+   if(!error&&!anchors.some(a=>a.id===String(r.section)))error='Section is not mapped';
+   if(error){errors.push({date:r.eventDate,opponent:r.opponent,error});continue;}
+   byGame.set(m.i,Object.freeze({...r,section:String(r.section),anchor:anchors.find(a=>a.id===String(r.section))}));
+  }
+  return {byGame,errors};
+ }
+ function createTimeline(games,byGame,implemented,durations=DEFAULT_DURATIONS,turn=18,fade=.9){
+  if(durations.length!==PHASES.length||!durations.every(x=>Number.isFinite(x)&&x>=.5))throw Error('Each phase needs at least 0.5 seconds');
+  const storyLength=durations.reduce((a,b)=>a+b,0),starts=[],lengths=[];let total=0;
+  games.forEach((g,i)=>{starts.push(total);const r=byGame.get(i),length=r&&implemented.has(r.comparisonType)?storyLength:turn;lengths.push(length);total+=length+fade;});
+  function stateAt(seconds){let t=((seconds%total)+total)%total,game=0;if(t<1e-8||total-t<1e-8)t=0;while(game<games.length-1&&t+1e-9>=starts[game+1])game++;const within=Math.max(0,t-starts[game]),length=lengths[game];return {game,next:(game+1)%games.length,within,length,angle:Math.min(within/length,1)*2*Math.PI,blend:within<length?0:ease((within-length)/fade),transition:within>=length};}
+  return {stateAt,starts,lengths,total,durations:[...durations],storyLength};
+ }
+ function storyAt(seconds,durations=DEFAULT_DURATIONS){
+  let start=0,phase=PHASES.length-1;
+  for(let i=0;i<PHASES.length;i++){if(seconds<start+durations[i]){phase=i;break;}if(i<PHASES.length-1)start+=durations[i];}
+  const progress=clamp((seconds-start)/durations[phase]);
+  const focus=phase<1?0:phase===1?ease(progress):phase===6?1-ease(progress):1;
+  const ticket=phase<2?0:phase===2?ease(progress):phase===6?1-ease(progress):1;
+  return {phase:PHASES[phase],index:phase,progress,focus,ticket,labor:phase<4?0:phase===4?clamp(progress):1,exit:phase===6?ease(progress):0};
+ }
+ function laborAt(row,progress){
+  const cents=Math.round(row.ticketPrice*100),earnedCents=Math.min(cents,Math.round(cents*clamp(progress))),earned=earnedCents/100;
+  const hours=earned/row.hourlyWage,totalHours=row.ticketPrice/row.hourlyWage;
+  const unitHours=totalHours<=8?1:totalHours<=80?8:40,unit=unitHours===1?'hour':unitHours===8?'workday':'workweek';
+  const totalUnits=totalHours/unitHours;
+  // Max 30 marks, including extreme future values. Every partial mark is proportional.
+  const unitsPerBlock=Math.max(1,Math.ceil(totalUnits/30)),blockHours=unitHours*unitsPerBlock,count=Math.ceil(totalHours/blockHours);
+  const fills=Array.from({length:count},(_,i)=>clamp((hours-i*blockHours)/blockHours));
+  const capacities=Array.from({length:count},(_,i)=>clamp((totalHours-i*blockHours)/blockHours));
+  return {earned,hours,totalHours,progress:earnedCents/cents,unit,unitHours,unitsPerBlock,blockHours,fills,capacities,days:totalHours/8,weeks:totalHours/40,weeklyIncomePercent:row.ticketPrice/(row.hourlyWage*40)*100};
+ }
+ const api={PHASES,DEFAULT_DURATIONS,categories,join,createTimeline,storyAt,laborAt,ease};
+ if(typeof module!=='undefined')module.exports=api;else scope.MSG_NARRATIVE=api;
+})(typeof window!=='undefined'?window:globalThis);

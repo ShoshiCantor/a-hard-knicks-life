@@ -1,0 +1,19 @@
+{
+  "matchedGames": 14,
+  "chronologicalGames": 41,
+  "cycleSeconds": 900.8999999999994,
+  "storySeconds": 27,
+  "otherGameSeconds": 18,
+  "spursHours": 46.680588235294124,
+  "extremeValuesPreserved": true,
+  "checks": [
+    "date and opponent join",
+    "missing data and unsupported comparison fallback",
+    "cent-accurate earnings",
+    "proportional partial blocks",
+    "rounded source values",
+    "100 complete loops",
+    "all phase boundaries",
+    "full return/reset"
+  ]
+}
