@@ -17,18 +17,21 @@
    if(!error&&byGame.has(m.i))error='More than one comparison assigned';
    if(!error&&(!categories[r.priceType]||!Number.isFinite(r.ticketPrice)||r.ticketPrice<=0))error='Invalid ticket';
    if(!error&&r.comparisonType==='minimum_wage'&&r.hourlyWage!==17)error='Unexpected wage benchmark';
+   if(!error&&r.comparisonType==='median_income'&&(!Number.isFinite(r.annualHouseholdIncome)||r.annualHouseholdIncome<=0))error='Invalid household income benchmark';
    if(!error&&!anchors.some(a=>a.id===String(r.section)))error='Section is not mapped';
    if(error){errors.push({date:r.eventDate,opponent:r.opponent,error});continue;}
    byGame.set(m.i,Object.freeze({...r,section:String(r.section),anchor:anchors.find(a=>a.id===String(r.section))}));
   }
   return {byGame,errors};
  }
- function createTimeline(games,byGame,implemented,durations=DEFAULT_DURATIONS,turn=18,fade=.9){
+ function createTimeline(games,byGame,implemented,durations=DEFAULT_DURATIONS,turn=18,fade=.9,durationsByType={}){
   if(durations.length!==PHASES.length||!durations.every(x=>Number.isFinite(x)&&x>=.5))throw Error('Each phase needs at least 0.5 seconds');
+  for(const values of Object.values(durationsByType))if(values.length!==PHASES.length||!values.every(x=>Number.isFinite(x)&&x>=.5))throw Error('Invalid comparison timings');
+  const gameDurations=games.map((g,i)=>[...(durationsByType[byGame.get(i)?.comparisonType]||durations)]);
   const storyLength=durations.reduce((a,b)=>a+b,0),starts=[],lengths=[];let total=0;
-  games.forEach((g,i)=>{starts.push(total);const r=byGame.get(i),length=r&&implemented.has(r.comparisonType)?storyLength:turn;lengths.push(length);total+=length+fade;});
+  games.forEach((g,i)=>{starts.push(total);const r=byGame.get(i),length=r&&implemented.has(r.comparisonType)?gameDurations[i].reduce((a,b)=>a+b,0):turn;lengths.push(length);total+=length+fade;});
   function stateAt(seconds){let t=((seconds%total)+total)%total,game=0;if(t<1e-8||total-t<1e-8)t=0;while(game<games.length-1&&t+1e-9>=starts[game+1])game++;const within=Math.max(0,t-starts[game]),length=lengths[game];return {game,next:(game+1)%games.length,within,length,angle:Math.min(within/length,1)*2*Math.PI,blend:within<length?0:ease((within-length)/fade),transition:within>=length};}
-  return {stateAt,starts,lengths,total,durations:[...durations],storyLength};
+  return {stateAt,starts,lengths,total,gameDurations,durations:[...durations],storyLength};
  }
  function storyAt(seconds,durations=DEFAULT_DURATIONS){
   let start=0,phase=PHASES.length-1;

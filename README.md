@@ -28,7 +28,7 @@ The single existing requestAnimationFrame clock drives rotation, heatmap transit
 | Hold takeaway | 6 |
 | Return to arena | 2 |
 
-That is 27 seconds per story, followed by the existing 0.9-second color transition. Other games remain 18 seconds plus transition. Total loop: 900.9 seconds (15 minutes, 0.9 seconds). Each game completes one rotation. Camera zoom follows the selected section during the narrative and returns to the original fixed orientation. No narrative timers are allocated. Hidden tabs pause the exhibition clock.
+That is 27 seconds per story, followed by the existing 0.9-second color transition. Other games remain 18 seconds plus transition. With the 12 income stories added below, total loop: 1116.9 seconds (18 minutes, 36.9 seconds). Each game completes one rotation. Camera zoom follows the selected section during the narrative and returns to the original fixed orientation. No narrative timers are allocated. Hidden tabs pause the exhibition clock.
 
 ## Data and precision
 
@@ -70,7 +70,7 @@ window.MSG_COMPARISON_ADAPTERS = {
 };
 ```
 
-All registered types reuse the same selected-section mask, projected origin, camera zoom, physical-ticket shell, return transition, and chronological scheduler. Unregistered types keep the ordinary arena view. The existing minimum-wage renderer is the default; the median-income adapter is available in development preview; the opponent-arena adapter is also available in development preview.
+All registered types reuse the same selected-section mask, projected origin, camera zoom, physical-ticket shell, return transition, and chronological scheduler. Unregistered types keep the ordinary arena view. The existing minimum-wage renderer is the default; the median-income adapter runs 12 real production assignments; the opponent-arena adapter is also available in development preview.
 
 ## Physical lighting
 
@@ -83,16 +83,17 @@ Section positions reuse the existing user-overlay alignment, not surveyed bounda
 Verified: all 14 date/opponent joins and displayed ticket prices/hours in the browser; Christmas ticket, labor and takeaway frames; $14,984.29 workweek layout; return/next-game reset; no browser errors. Pure tests cover all 41 game boundaries, 100 loop cycles, source preservation, exact earnings, partial blocks, missing/invalid assignments and unsupported comparison fallback. Projection/physical LED hardware still needs exhibition testing.
 
 
-## Household income development prototype
+## Household income production stories
 
-Open `?dev=1&comparison=median_income&price=1500` to preview the new story. The Comparison preview menu offers $200, $500, $1,500, $5,000, $10,000 and $40,000. All are explicitly illustrative. The selected game and section 112 supply staging context only, not a real ticket assignment. Both development flags are required to create a synthetic row in memory; source datasets and the normal exhibition loop are unchanged. Select Production assignments to leave the prototype.
+`knicks_median_income.json` contains 12 supplied real comparisons, preserved verbatim, from the September 1, 2026 snapshot. `comparison-data.js` embeds these alongside the unchanged 14 wage rows. Dates, normalized opponents, section anchors, ticket categories, positive prices and annual benchmarks are validated; duplicate assignments are rejected. All 12 rows match with no conflicts. No income row is synthesized for December 6; that date is also absent from the existing 41-game schedule, which remains unchanged.
 
-`income.js` registers the `median_income` adapter and exports its pure calculations for testing. Set `window.MSG_INCOME_CONFIG` before loading it to override annualIncome (83778), referenceYear (2025), source, incomeLabel, provisional, annualThresholdMonths (3), or durations ([3,2,4,7,10,8,2]). This benchmark and source attribution are supplied by the project and provisional, not independently verified. Monthly income is annual / 12; calculations remain unrounded until display. The annual-view switch is a presentation threshold, not an affordability classification. Duration is 36 seconds plus the existing transition; the developer timing controls remain available.
+Income stories retain [3,2,4,7,10,8,2] second phases (36 seconds); wage stories retain 27 seconds and unassigned games 18 seconds. The shared clock now uses each game's phase durations for both rotation and storytelling. Including 0.9-second boundaries, the complete production cycle is 1116.9 seconds (18 minutes 36.9 seconds). One complete rotation per game, with the original heatmap boundary transition.
 
-Blue strips represent full months of gross household income. Orange portions leave the strips toward the ticket; partial months retain proportional blue remainder. Above three months the story also uses an annual bar and annual percentage. More than 24 months groups whole months per strip. Percentages and equivalent months are never capped. No negative remaining-income bar is shown. Test values $10,000 and $40,000 yield 143.2% monthly and 47.7% annual respectively.
+Opening night uses Section 118, HIGH, $46,605: 55.6% of annual household income and 6.7 months. All five $14,984.29 observations remain unchanged pending review (214.6% monthly). Calculations use each row's supplied annual household income, currently $83,778; derived values agree with every supplied row. Below three months, the main percentage is monthly; at three months or more, it is annual. This threshold is visual presentation, not an affordability classification. Percentages are not capped. Source, year, threshold and phase timings remain configurable in MSG_INCOME_CONFIG. Household income is provisional and gross, before taxes/living expenses.
 
-Await `knicks_median_income.json` before enabling real income assignments. Append validated rows to the shared comparison dataset without duplicating a game's comparison. Before production integration, replace the prototype labels and use real category-specific wording, and verify the provisional benchmark/source. The opponent-arena prototype is documented below.
+Production labels show the supplied LOW/MEDIAN/HIGH category and observed-price wording; only explicit `?dev=1&comparison=median_income&price=1500` previews use illustrative labels. Synthetic scenarios remain separate from source data. Heatmap, stat-line prices, geometry and lighting hook are unchanged. Upper-section focus retains the existing approximate mapping.
 
+Validated all 12 rendered ticket prices, categories, sections and takeaway percentages in the browser. Arithmetic, unique assignment and 100 full-cycle boundary checks are in `work/heatmap/test_income_production.cjs`. Wage, income, arena, projection and standalone checks also pass.
 
 ## Opponent arena development prototype
 

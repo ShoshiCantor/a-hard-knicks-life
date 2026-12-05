@@ -25,7 +25,7 @@ if(arenaPreview){const raw=Number(incomeParams.get('game')||1)-1,i=Number.isInte
 const customAdapters=window.MSG_COMPARISON_ADAPTERS||{};
 const comparisonRenderers=new Map([['minimum_wage',null],...Object.keys(customAdapters).map(type=>[type,null])]);
 let narrativeDurations=[...(incomePreview?window.MSG_INCOME.config.durations:arenaPreview?window.MSG_ARENA.config.durations:N.DEFAULT_DURATIONS)];
-let timeline=N.createTimeline(games,comparisonJoin.byGame,new Set(comparisonRenderers.keys()),narrativeDurations,TURN,FADE);
+let timeline=N.createTimeline(games,comparisonJoin.byGame,new Set(comparisonRenderers.keys()),narrativeDurations,TURN,FADE,{median_income:window.MSG_INCOME.config.durations,opponent_arena:window.MSG_ARENA.config.durations});
 function stateAt(seconds){return timeline.stateAt(seconds);}
 let sectionMarker=null,storyView=null,focusSamples=[],focusTargets=new Map(),focusMasks=new Map();
 const baseCameraPosition=new T.Vector3(.22,-.27,.25),baseTarget=new T.Vector3(0,0,.022);
@@ -179,7 +179,7 @@ function targetFor(row){
 }
 function updateNarrative(s){
  const row=comparisonJoin.byGame.get(s.game),handler=row&&comparisonRenderers.get(row.comparisonType);
- const active=handler&&!s.transition,story=active?N.storyAt(s.within,narrativeDurations):null;
+ const active=handler&&!s.transition,story=active?N.storyAt(s.within,timeline.gameDurations[s.game]):null;
  // Every frame derives from one clock. Seeking or crossing a game boundary resets all effects.
  camera.position.copy(baseCameraPosition);camera.zoom=1;camera.lookAt(baseTarget);uniforms.focusStrength.value=0;sectionMarker.visible=false;
  if(active){
@@ -216,10 +216,10 @@ if(initial.get('dev')==='1'){
  mode.value=incomePreview?String(Number(incomeParams.get('price'))||1500):arenaPreview?'arena:'+(incomeParams.get('scenario')||'multiple'):'';
  mode.onchange=()=>{const url=new URL(location.href);url.searchParams.set('game',document.getElementById('previewGame').value*1+1);url.searchParams.delete('offset');url.searchParams.delete('price');url.searchParams.delete('scenario');if(mode.value.startsWith('arena:')){url.searchParams.set('comparison','opponent_arena');url.searchParams.set('scenario',mode.value.slice(6));}else if(mode.value){url.searchParams.set('comparison','median_income');url.searchParams.set('price',mode.value);}else url.searchParams.delete('comparison');location.href=url.href;};dev.append(mode);
  const pick=document.getElementById('previewGame');games.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+g.eventDate+' · '+g.eventName;pick.append(o);});pick.value=initialGame;
- devScrub=document.getElementById('storyScrub');devScrub.max=timeline.lengths[initialGame];pick.onchange=()=>{seek(Number(pick.value));devScrub.max=timeline.lengths[Number(pick.value)];};
+ devScrub=document.getElementById('storyScrub');devScrub.max=timeline.lengths[initialGame];pick.onchange=()=>{seek(Number(pick.value));devScrub.max=timeline.lengths[Number(pick.value)];document.querySelectorAll('#timingFields input').forEach((input,i)=>input.value=timeline.gameDurations[Number(pick.value)][i]);};
  document.getElementById('replayStory').onclick=()=>{seek(Number(pick.value));running=true;document.getElementById('pause').textContent='Pause';};document.getElementById('pauseStory').onclick=pause;
  devScrub.oninput=()=>{running=false;elapsed=timeline.starts[Number(pick.value)]+Number(devScrub.value);document.getElementById('pause').textContent='Play';};
- N.PHASES.forEach((phase,i)=>{const label=document.createElement('label');label.textContent=phase;const input=document.createElement('input');input.type='number';input.min='.5';input.step='.5';input.value=narrativeDurations[i];input.dataset.phase=i;label.append(input);document.getElementById('timingFields').append(label);});
+ N.PHASES.forEach((phase,i)=>{const label=document.createElement('label');label.textContent=phase;const input=document.createElement('input');input.type='number';input.min='.5';input.step='.5';input.value=timeline.gameDurations[initialGame][i];input.dataset.phase=i;label.append(input);document.getElementById('timingFields').append(label);});
  document.getElementById('applyTiming').onclick=()=>{try{const durations=[...document.querySelectorAll('#timingFields input')].map(x=>Number(x.value));const next=N.createTimeline(games,comparisonJoin.byGame,new Set(comparisonRenderers.keys()),durations,TURN,FADE);narrativeDurations=durations;timeline=next;window.MSG_TEST.timeline=timeline;seek(Number(pick.value));devScrub.max=timeline.lengths[Number(pick.value)];document.getElementById('timingStatus').textContent=' Applied for this preview';}catch(e){document.getElementById('timingStatus').textContent=e.message;}};
 }
 window.MSG_TEST={timeline,comparisonJoin,captionEnvelope,sectionStats,orbitPoints,stateAt,normalize,visualValues,buildWeights,fieldFor,paletteBytes:bytes,raw:source,anchors,constants:{TURN,FADE,PERIOD,COUNT,MIN,MAX},getState:()=>({...stateAt(elapsed),elapsed,running,renderCalls:renderer?renderer.info.render.calls:0,triangles:renderer?renderer.info.render.triangles:0})};

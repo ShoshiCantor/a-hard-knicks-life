@@ -13,11 +13,13 @@
  const adapter={prepare(row,slots){
   rowData=calculate(row.ticketPrice,1,row.annualHouseholdIncome||config.annualIncome);
   slots.copy.innerHTML='<div class="story-kicker">ILLUSTRATIVE PRICE · DEVELOPMENT PREVIEW</div><h2 class="story-question income-question">What does this ticket cost a typical New York household?</h2><div class="income-benchmark"></div><div class="income-visual"><div class="income-months"></div><div class="income-year"><i></i></div><div class="income-annual"></div><div class="income-running"></div><div class="income-key"></div></div>';
+  slots.copy.querySelector('.story-kicker').textContent=row.illustrative?'ILLUSTRATIVE PRICE · DEVELOPMENT PREVIEW':'IT’S A HARD KNICKS LIFE!';
   slots.takeaway.innerHTML='<div class="takeaway-hours income-percent"></div><div class="takeaway-days">One seat. One game.</div><div class="takeaway-category income-category"></div>';
   slots.footer.textContent=(config.provisional?'Provisional ':'')+config.referenceYear+' benchmark: '+config.source+'. Household income, not individual earnings. Gross income before taxes, housing, food, transportation and other living expenses.';
+  if(row.snapshotDate)slots.footer.textContent+=' Ticket snapshot: '+row.snapshotDate+'.';
   const box=slots.copy.querySelector('.income-months');marks=rowData.consumed.map(()=>{const mark=document.createElement('div');mark.className='income-month';mark.innerHTML='<i></i><b></b>';box.append(mark);return mark;});
   // Illustrative prices never claim to be observed tickets.
-  document.getElementById('ticketPriceType').textContent='TEST PRICE';document.getElementById('ticketCategory').textContent='Illustrative ticket price — not an observed listing';
+  if(row.illustrative){document.getElementById('ticketPriceType').textContent='TEST PRICE';document.getElementById('ticketCategory').textContent='Illustrative ticket price — not an observed listing';}
  },render(row,s,slots){
   const ease=scope.MSG_NARRATIVE.ease,intro=s.index===3,final=s.index>=5;
   const p=s.index<4?0:s.index===4?ease(Math.max(0,(s.progress-.12)/.88)):1;
@@ -33,7 +35,7 @@
   q('.income-year').style.display=a.annualMode&&s.index>=4?'block':'none';q('.income-year i').style.transform='scaleX('+Math.min(1,a.spent/a.annual)+')';
   q('.income-annual').textContent=a.annualMode?num(a.spent/a.annual*100)+'% of annual household income':'';
   slots.takeaway.querySelector('.income-percent').innerHTML=num(a.annualMode?a.annualPercent:a.monthlyPercent)+'%<small>of '+(a.annualMode?"one year’s":"one month’s")+' median NYC household income.</small>';
-  slots.takeaway.querySelector('.income-category').textContent=(a.months>1?num(a.months)+' months of gross household income. ':'')+'Illustrative '+money(row.ticketPrice)+' ticket.';
+  slots.takeaway.querySelector('.income-category').textContent=(a.months>1?num(a.months)+' months of gross household income. ':'')+(row.illustrative?'Illustrative '+money(row.ticketPrice)+' ticket.':row.priceType==='low'?'The cheapest observed ticket within the analyzed data.':row.priceType==='high'?'The highest observed ticket within the analyzed data.':'A representative section median ticket.');
  },reset(){marks=[];}};
  scope.MSG_COMPARISON_ADAPTERS={...(scope.MSG_COMPARISON_ADAPTERS||{}),median_income:adapter};
 })(typeof window!=='undefined'?window:globalThis);
