@@ -1,6 +1,6 @@
 "use strict";
 (function(scope){
- const config={durations:[3,2,4,5,7,8,2],source:'Illustrative development values',collectionPeriod:'Not collected — prototype only',methodology:'Selected MSG ticket versus opposing arena median. Seating locations, dates and matchups are not equivalent.',teams:{'Philadelphia 76ers':{city:'Philadelphia',arena:'Xfinity Mobile Arena',primary:'#ED174C',secondary:'#006BB6'}},...(scope.MSG_ARENA_CONFIG||{})};
+ const config={durations:[3,3,5,6,7,8,3],source:'Illustrative development values',collectionPeriod:'Not collected — prototype only',methodology:'Selected MSG ticket versus opposing arena median. Seating locations, dates and matchups are not equivalent.',teams:{'Philadelphia 76ers':{city:'Philadelphia',arena:'Xfinity Mobile Arena',primary:'#ED174C',secondary:'#006BB6'}},...(scope.MSG_ARENA_CONFIG||{})};
  const scenarios={slight:{label:'Slight premium',ticketPrice:275,opponentArenaMedianPrice:250},multiple:{label:'3.6× the price',ticketPrice:900,opponentArenaMedianPrice:250},extreme:{label:'Large premium',ticketPrice:40000,opponentArenaMedianPrice:250},cheaper:{label:'MSG costs less',ticketPrice:150,opponentArenaMedianPrice:250},equal:{label:'Equal prices',ticketPrice:250,opponentArenaMedianPrice:250},missing:{label:'Missing comparison',ticketPrice:900,opponentArenaMedianPrice:null}};
  function calculate(msg,other){if(!Number.isFinite(msg)||msg<=0||!Number.isFinite(other)||other<=0)return {valid:false};const ratio=msg/other,difference=msg-other,premium=difference/other*100,max=Math.max(msg,other);if(![ratio,difference,premium].every(Number.isFinite))return {valid:false};return {valid:true,ratio,difference,premium,msgFraction:msg/max,otherFraction:other/max,direction:difference>0?'more':difference<0?'less':'equal'};}
  const api={config,scenarios,calculate};if(typeof module!=='undefined'){module.exports=api;return;}scope.MSG_ARENA=api;
@@ -21,7 +21,7 @@
   slots.takeaway.style.opacity=s.index>=4?exit:0;slots.footer.style.opacity=s.index>=3?exit:0;
   slots.takeaway.querySelector('.msg-price-bar').style.transform='scaleX('+(result.valid?result.msgFraction*bar:0)+')';slots.takeaway.querySelector('.other-price-bar').style.transform='scaleX('+(result.valid?result.otherFraction*bar:0)+')';
   const ratio=slots.takeaway.querySelector('.arena-ratio'),difference=slots.takeaway.querySelector('.arena-difference');
-  slots.takeaway.querySelector('.arena-result').style.opacity=final?ease(s.index===5?s.progress*4:1):0;
+  slots.takeaway.querySelector('.arena-result').style.opacity=final?ease(s.index===5?s.progress*3:1):0;
   ratio.textContent=result.valid?number(result.ratio)+'×':'—';
   const primary=difference.querySelector('strong'),secondary=difference.querySelector('span');
   primary.textContent=!result.valid?'Opposing arena median unavailable':result.direction==='equal'?'SAME PRICE':money(Math.abs(result.difference))+' '+result.direction.toUpperCase()+' AT MSG';

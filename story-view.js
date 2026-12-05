@@ -42,7 +42,7 @@ window.MSG_STORY_VIEW=function(){
   $('storyCopy').style.opacity=comparing&&!final?(s.index===3?N.ease(s.progress):1):0;
   $('storyQuestion').style.display=s.index===4?'none':'block';
   $('laborVisual').style.opacity=s.index===4?1:0;
-  $('takeaway').style.opacity=final?(s.index===5?N.ease(Math.min(1,s.progress*5)):1-s.exit):0;
+  $('takeaway').style.opacity=final?(s.index===5?N.ease(Math.min(1,s.progress*3)):1-s.exit):0;
   $('storyFooter').style.opacity=comparing?1-s.exit:0;
   const l=N.laborAt(next,s.labor);$('earnings').textContent=money.format(l.earned);$('laborRunning').textContent=one.format(l.hours)+' hours worked';
   blocks.forEach((b,i)=>b.style.setProperty('--filled',l.fills[i]));$('laborProgressFill').style.transform=`scaleX(${l.progress})`;$('laborProgress').setAttribute('aria-valuenow',(l.progress*100).toFixed(1));

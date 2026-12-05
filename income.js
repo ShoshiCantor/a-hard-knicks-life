@@ -1,6 +1,6 @@
 "use strict";
 (function(scope){
- const config={annualIncome:83778,referenceYear:2025,source:'U.S. Census Bureau, American Community Survey',incomeLabel:'NYC median household income',provisional:true,annualThresholdMonths:3,durations:[3,2,4,7,10,8,2],...(scope.MSG_INCOME_CONFIG||{})};
+ const config={annualIncome:83778,referenceYear:2025,source:'U.S. Census Bureau, American Community Survey',incomeLabel:'NYC median household income',provisional:true,annualThresholdMonths:3,durations:[3,3,5,8,10,8,3],...(scope.MSG_INCOME_CONFIG||{})};
  function calculate(price,progress=1,annual=config.annualIncome){
   if(!Number.isFinite(price)||price<=0||!Number.isFinite(annual)||annual<=0)throw Error('Income and ticket price must be positive');
   const monthly=annual/12,p=Math.max(0,Math.min(1,progress)),spent=price*p,months=price/monthly,annualMode=months>=config.annualThresholdMonths;
@@ -24,7 +24,7 @@
   const ease=scope.MSG_NARRATIVE.ease,intro=s.index===3,final=s.index>=5;
   const p=s.index<4?0:s.index===4?ease(Math.max(0,(s.progress-.12)/.88)):1;
   const a=calculate(row.ticketPrice,p,rowData.annual),q=sel=>slots.copy.querySelector(sel);
-  slots.copy.style.opacity=s.index>=3&&!final?1:0;slots.takeaway.style.opacity=final?(s.index===5?ease(s.progress*5):1-s.exit):0;slots.footer.style.opacity=s.index>=3?1-s.exit:0;
+  slots.copy.style.opacity=s.index>=3&&!final?1:0;slots.takeaway.style.opacity=final?(s.index===5?ease(s.progress*3):1-s.exit):0;slots.footer.style.opacity=s.index>=3?1-s.exit:0;
   q('.income-question').style.display=intro&&s.progress<.42?'block':'none';
   const annualIntro=intro&&s.progress<.65;
   q('.income-benchmark').innerHTML='<strong>'+money(annualIntro?a.annual:a.monthly)+'</strong><span>'+ (annualIntro?'Annual '+config.incomeLabel:'One month of gross household income')+'</span>';

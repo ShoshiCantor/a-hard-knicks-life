@@ -2,7 +2,7 @@
 // Pure, clock-driven comparison model. No timers and no mutations to price data.
 (function(scope){
  const PHASES=['establish','focus','ticket','question','labor','takeaway','return'];
- const DEFAULT_DURATIONS=[3,2,4,3,7,6,2];
+ const DEFAULT_DURATIONS=[3,3,5,4,7,6,3];
  const categories={low:'Cheapest observed ticket within the analyzed data',median:'Representative section median price',high:'Highest observed ticket price within the analyzed data'};
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);};
  function opponentOf(name){return name.replace(/^NBA Cup:\s*/i,'').replace(/ at New York Knicks$/i,'').trim().toLowerCase();}
@@ -24,7 +24,7 @@
   }
   return {byGame,errors};
  }
- function createTimeline(games,byGame,implemented,durations=DEFAULT_DURATIONS,turn=18,fade=.9,durationsByType={}){
+ function createTimeline(games,byGame,implemented,durations=DEFAULT_DURATIONS,turn=18,fade=1.5,durationsByType={}){
   if(durations.length!==PHASES.length||!durations.every(x=>Number.isFinite(x)&&x>=.5))throw Error('Each phase needs at least 0.5 seconds');
   for(const values of Object.values(durationsByType))if(values.length!==PHASES.length||!values.every(x=>Number.isFinite(x)&&x>=.5))throw Error('Invalid comparison timings');
   const gameDurations=games.map((g,i)=>[...(durationsByType[byGame.get(i)?.comparisonType]||durations)]);

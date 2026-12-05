@@ -108,3 +108,8 @@ The initial team profile is Philadelphia: Xfinity Mobile Arena, with Sixers red/
 When `knicks_arena_comparison.json` arrives, append its rows to MSG_COMPARISONS, preserving the exact date/opponent join, one assignment per game, priceType, selected section and ticketPrice. The adapter computes results directly from ticketPrice and opponentArenaMedianPrice. Do not copy the second price into the heatmap or stat line. Source and methodology remain provisional until supplied. No hardware integration changes.
 
 Changed source files: arena-comparison.js (new), app.js (guarded preview and scenario menu), story-view.js (adapter cleanup on story reset), story.css (two-ticket broadcast layout), index.html (module include), README.md. Tests: work/heatmap/test_arena.cjs; existing wage, income, projection and standalone checks pass. Browser checks cover all six scenarios, return, next-game reset and wage-story restoration without reloading.
+
+
+## Slower graphic transitions
+
+Zoom/focus now takes 3 seconds, ticket reveal 5 seconds, and return 3 seconds. Each comparison introduction has one additional second; takeaway fades are gentler. Game-boundary color blends take 1.5 seconds. Wage stories last 31 seconds, income stories 40 seconds, and arena previews 35 seconds. The synchronized production loop is 1245.5 seconds (20 minutes 45.5 seconds); prices and comparison assignments are unchanged. These settings supersede the earlier timing examples above.

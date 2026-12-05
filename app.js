@@ -1,7 +1,7 @@
 'use strict';
 (() => {
 const T=window.THREE, source=window.MSG_DATA, mapping=window.MSG_MAPPING, model=window.MSG_MODEL;
-const games=source.games, anchors=mapping.mapping, COUNT=games.length, TURN=source.rotationSeconds, FADE=.9, PERIOD=TURN+FADE;
+const games=source.games, anchors=mapping.mapping, COUNT=games.length, TURN=source.rotationSeconds, FADE=1.5, PERIOD=TURN+FADE;
 const MIN=200, MAX=12000, logMin=Math.log(MIN), logRange=Math.log(MAX/MIN), TEX_SIZE=512, EXTENT=.108;
 const status=document.getElementById('status');
 const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
