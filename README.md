@@ -70,7 +70,7 @@ window.MSG_COMPARISON_ADAPTERS = {
 };
 ```
 
-All registered types reuse the same selected-section mask, projected origin, camera zoom, physical-ticket shell, return transition, and chronological scheduler. Unregistered types keep the ordinary arena view. The existing minimum-wage renderer is the default; the median-income adapter is available in development preview; opposing-arena calculations remain unimplemented.
+All registered types reuse the same selected-section mask, projected origin, camera zoom, physical-ticket shell, return transition, and chronological scheduler. Unregistered types keep the ordinary arena view. The existing minimum-wage renderer is the default; the median-income adapter is available in development preview; the opponent-arena adapter is also available in development preview.
 
 ## Physical lighting
 
@@ -91,4 +91,19 @@ Open `?dev=1&comparison=median_income&price=1500` to preview the new story. The 
 
 Blue strips represent full months of gross household income. Orange portions leave the strips toward the ticket; partial months retain proportional blue remainder. Above three months the story also uses an annual bar and annual percentage. More than 24 months groups whole months per strip. Percentages and equivalent months are never capped. No negative remaining-income bar is shown. Test values $10,000 and $40,000 yield 143.2% monthly and 47.7% annual respectively.
 
-Await `knicks_median_income.json` before enabling real income assignments. Append validated rows to the shared comparison dataset without duplicating a game's comparison. Before production integration, replace the prototype labels and use real category-specific wording, and verify the provisional benchmark/source. The opponent-arena adapter is untouched.
+Await `knicks_median_income.json` before enabling real income assignments. Append validated rows to the shared comparison dataset without duplicating a game's comparison. Before production integration, replace the prototype labels and use real category-specific wording, and verify the provisional benchmark/source. The opponent-arena prototype is documented below.
+
+
+## Opponent arena development prototype
+
+Open `?dev=1&comparison=opponent_arena&scenario=multiple`. The Comparison preview menu adds six illustrative scenarios: slight (275 / 250), multiple (900 / 250), extreme (40000 / 250), cheaper (150 / 250), equal (250 / 250), and missing (900 / unavailable). Prices are synthetic staging values, never saved into source data or used in normal exhibition playback. Exactly one in-memory row replaces the selected game's preview assignment. Select Production assignments to restore the real loop.
+
+`arena-comparison.js` supplies the adapter, pure calculations, scenarios and configuration. Both tickets stay visible during the comparison and takeaway. Equal-width bar tracks share the same maximum, so colored lengths are directly proportional to the supplied prices. Missing, nonnumeric, zero, negative, nonfinite and overflow values suppress the ratio and premium. 900 / 250 = 3.6 times the price, a 260% premium, and a $650 difference. Lower MSG prices use LESS and percent lower; identical prices use SAME PRICE.
+
+Set `window.MSG_ARENA_CONFIG` before loading the module to configure source, collectionPeriod, methodology, teams and durations. Defaults are [3,2,4,5,7,8,2] seconds: 31 seconds plus the existing boundary transition. Preview timing controls remain available. Rows may override dataSource, collectionPeriod, methodology, opponentCity and opponentColor. The second ticket deliberately contains no selected section, seat, row, matchup or event date.
+
+The initial team profile is Philadelphia: Xfinity Mobile Arena, with Sixers red/blue. Arena identity reference: https://www.xfinitymobilearena.com/teams/detail/philadelphia-76ers . Other teams use an explicitly unspecified arena/city and neutral color until supplied via configuration or real rows; no invented arena metadata. Add team profiles as the partner's dataset arrives.
+
+When `knicks_arena_comparison.json` arrives, append its rows to MSG_COMPARISONS, preserving the exact date/opponent join, one assignment per game, priceType, selected section and ticketPrice. The adapter computes results directly from ticketPrice and opponentArenaMedianPrice. Do not copy the second price into the heatmap or stat line. Source and methodology remain provisional until supplied. No hardware integration changes.
+
+Changed source files: arena-comparison.js (new), app.js (guarded preview and scenario menu), story-view.js (adapter cleanup on story reset), story.css (two-ticket broadcast layout), index.html (module include), README.md. Tests: work/heatmap/test_arena.cjs; existing wage, income, projection and standalone checks pass. Browser checks cover all six scenarios, return, next-game reset and wage-story restoration without reloading.

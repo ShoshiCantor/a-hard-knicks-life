@@ -26,7 +26,7 @@ window.MSG_STORY_VIEW=function(){
   const hours=l.blockHours;$('workKey').textContent='Each block = '+l.unitsPerBlock+' '+l.unit+(l.unitsPerBlock>1?'s':'')+' · '+money.format(hours*next.hourlyWage)+(hours===8?' / 8 hours':hours===40?' / 40 hours':' / '+hours+' hours');
   
  }
- function reset(){row=null;root.hidden=true;callout.hidden=true;document.body.classList.remove('story-active');document.body.style.setProperty('--arena-ui',1);}
+ function reset(){if(activeAdapter&&activeAdapter.reset)activeAdapter.reset();row=null;root.hidden=true;callout.hidden=true;document.body.classList.remove('story-active');document.body.style.setProperty('--arena-ui',1);}
  function render(next,s,origin,adapter=null){
   if(!next||!s){if(row)reset();return;}
   prepare(next,adapter);root.hidden=false;document.body.classList.add('story-active');
