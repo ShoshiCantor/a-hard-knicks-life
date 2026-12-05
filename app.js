@@ -11,10 +11,16 @@ function normalize(v){return Math.max(0,Math.min(1,(Math.log(v)-logMin)/logRange
 function smooth(x){return x*x*(3-2*x);}
 const N=window.MSG_NARRATIVE;
 const comparisonJoin=N.join(games,window.MSG_COMPARISONS||[],anchors);
+// Synthetic rows exist only behind both explicit development flags.
+const incomeParams=new URLSearchParams(location.search),incomePreview=incomeParams.get('dev')==='1'&&incomeParams.get('comparison')==='median_income';
+if(incomePreview){const i=Math.max(0,Math.min(COUNT-1,(Number(incomeParams.get('game'))||1)-1)),g=games[i],testPrice=Number(incomeParams.get('price'))||1500;
+ if([200,500,1500,5000,10000,40000].includes(testPrice))comparisonJoin.byGame.set(i,Object.freeze({eventDate:g.eventDate,opponent:g.eventName.replace(/^NBA Cup:\s*/i,'').replace(/ at New York Knicks$/i,''),comparisonType:'median_income',section:'112',anchor:anchors.find(a=>a.id==='112'),priceType:'median',ticketPrice:testPrice,illustrative:true}));
+}
+
 // Add future comparison renderers here. Unimplemented assignments use the arena loop.
 const customAdapters=window.MSG_COMPARISON_ADAPTERS||{};
 const comparisonRenderers=new Map([['minimum_wage',null],...Object.keys(customAdapters).map(type=>[type,null])]);
-let narrativeDurations=[...N.DEFAULT_DURATIONS];
+let narrativeDurations=[...(incomePreview?window.MSG_INCOME.config.durations:N.DEFAULT_DURATIONS)];
 let timeline=N.createTimeline(games,comparisonJoin.byGame,new Set(comparisonRenderers.keys()),narrativeDurations,TURN,FADE);
 function stateAt(seconds){return timeline.stateAt(seconds);}
 let sectionMarker=null,storyView=null,focusSamples=[],focusTargets=new Map(),focusMasks=new Map();
@@ -201,7 +207,9 @@ let devScrub=null;
 if(initial.get('dev')==='1'){
  const dev=document.createElement('details');dev.id='storyDev';dev.open=true;
  dev.innerHTML='<summary>Development preview</summary><div><select id="previewGame" aria-label="Preview game"></select> <button id="replayStory">Replay</button> <button id="pauseStory">Pause / play</button></div><input id="storyScrub" type="range" min="0" max="27" step="0.05" aria-label="Story time"><div id="timingFields"></div><button id="applyTiming">Apply timings</button><span id="timingStatus"></span>';
- document.body.append(dev);const pick=document.getElementById('previewGame');games.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+g.eventDate+' · '+g.eventName;pick.append(o);});pick.value=initialGame;
+ document.body.append(dev);
+ const mode=document.createElement('select');mode.setAttribute('aria-label','Comparison preview');mode.innerHTML='<option value="">Production assignments</option>'+[200,500,1500,5000,10000,40000].map(v=>'<option value="'+v+'">Illustrative household income · $'+v.toLocaleString()+'</option>').join('');mode.value=incomePreview?String(Number(incomeParams.get('price'))||1500):'';mode.onchange=()=>{const url=new URL(location.href);url.searchParams.set('game',document.getElementById('previewGame').value*1+1);url.searchParams.delete('offset');if(mode.value){url.searchParams.set('comparison','median_income');url.searchParams.set('price',mode.value);}else{url.searchParams.delete('comparison');url.searchParams.delete('price');}location.href=url.href;};dev.append(mode);
+ const pick=document.getElementById('previewGame');games.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+g.eventDate+' · '+g.eventName;pick.append(o);});pick.value=initialGame;
  devScrub=document.getElementById('storyScrub');devScrub.max=timeline.lengths[initialGame];pick.onchange=()=>{seek(Number(pick.value));devScrub.max=timeline.lengths[Number(pick.value)];};
  document.getElementById('replayStory').onclick=()=>{seek(Number(pick.value));running=true;document.getElementById('pause').textContent='Pause';};document.getElementById('pauseStory').onclick=pause;
  devScrub.oninput=()=>{running=false;elapsed=timeline.starts[Number(pick.value)]+Number(devScrub.value);document.getElementById('pause').textContent='Play';};

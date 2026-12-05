@@ -70,7 +70,7 @@ window.MSG_COMPARISON_ADAPTERS = {
 };
 ```
 
-All registered types reuse the same selected-section mask, projected origin, camera zoom, physical-ticket shell, return transition, and chronological scheduler. Unregistered types keep the ordinary arena view. The existing minimum-wage renderer is the default; no median-income or opposing-arena calculations are implemented.
+All registered types reuse the same selected-section mask, projected origin, camera zoom, physical-ticket shell, return transition, and chronological scheduler. Unregistered types keep the ordinary arena view. The existing minimum-wage renderer is the default; the median-income adapter is available in development preview; opposing-arena calculations remain unimplemented.
 
 ## Physical lighting
 
@@ -81,3 +81,14 @@ No hardware/lighting transport was present in the inspected project. `window.MSG
 Section positions reuse the existing user-overlay alignment, not surveyed boundaries. The focus texture uses the existing nearest-anchor blending, and the origin marker is placed on the nearest mapped seating geometry. Bridge/balcony sections such as 420 inherit the original upper-surface approximation. No row or seat number is invented. The original unplaced heatmap sections (205, 228, 229) remain unplaced.
 
 Verified: all 14 date/opponent joins and displayed ticket prices/hours in the browser; Christmas ticket, labor and takeaway frames; $14,984.29 workweek layout; return/next-game reset; no browser errors. Pure tests cover all 41 game boundaries, 100 loop cycles, source preservation, exact earnings, partial blocks, missing/invalid assignments and unsupported comparison fallback. Projection/physical LED hardware still needs exhibition testing.
+
+
+## Household income development prototype
+
+Open `?dev=1&comparison=median_income&price=1500` to preview the new story. The Comparison preview menu offers $200, $500, $1,500, $5,000, $10,000 and $40,000. All are explicitly illustrative. The selected game and section 112 supply staging context only, not a real ticket assignment. Both development flags are required to create a synthetic row in memory; source datasets and the normal exhibition loop are unchanged. Select Production assignments to leave the prototype.
+
+`income.js` registers the `median_income` adapter and exports its pure calculations for testing. Set `window.MSG_INCOME_CONFIG` before loading it to override annualIncome (83778), referenceYear (2025), source, incomeLabel, provisional, annualThresholdMonths (3), or durations ([3,2,4,7,10,8,2]). This benchmark and source attribution are supplied by the project and provisional, not independently verified. Monthly income is annual / 12; calculations remain unrounded until display. The annual-view switch is a presentation threshold, not an affordability classification. Duration is 36 seconds plus the existing transition; the developer timing controls remain available.
+
+Blue strips represent full months of gross household income. Orange portions leave the strips toward the ticket; partial months retain proportional blue remainder. Above three months the story also uses an annual bar and annual percentage. More than 24 months groups whole months per strip. Percentages and equivalent months are never capped. No negative remaining-income bar is shown. Test values $10,000 and $40,000 yield 143.2% monthly and 47.7% annual respectively.
+
+Await `knicks_median_income.json` before enabling real income assignments. Append validated rows to the shared comparison dataset without duplicating a game's comparison. Before production integration, replace the prototype labels and use real category-specific wording, and verify the provisional benchmark/source. The opponent-arena adapter is untouched.
