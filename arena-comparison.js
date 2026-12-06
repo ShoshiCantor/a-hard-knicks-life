@@ -16,7 +16,7 @@
   'Boston Celtics':{city:'Boston',arena:'TD Garden',primary:'#007A33'},
   'Indiana Pacers':{city:'Indianapolis',arena:'Gainbridge Fieldhouse',primary:'#002D62'}
  };
- const config={durations:[3,3,5,6,7,8,3],source:'Secondary-market asking prices',methodology:'Arena-wide medians of asking prices, not completed sales. Different games and arenas; seats are not matched.',teams,...(scope.MSG_ARENA_CONFIG||{})};
+ const config={durations:[3,3,5,6,7,8,3],source:'Resale asking prices',methodology:'Medians of resale asking prices across each whole arena rather than completed sales, taken from different games with seats not matched',teams,...(scope.MSG_ARENA_CONFIG||{})};
  const scenarios={slight:{label:'Slight premium',ticketPrice:275,opponentArenaMedianPrice:250},multiple:{label:'3.6× the price',ticketPrice:900,opponentArenaMedianPrice:250},extreme:{label:'Large premium',ticketPrice:40000,opponentArenaMedianPrice:250},cheaper:{label:'MSG costs less',ticketPrice:150,opponentArenaMedianPrice:250},equal:{label:'Equal prices',ticketPrice:250,opponentArenaMedianPrice:250},missing:{label:'Missing comparison',ticketPrice:900,opponentArenaMedianPrice:null}};
  const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0,norm=s=>String(s||'').trim().toLowerCase();
  function calculate(msg,other){if(!positive(msg)||!positive(other))return {valid:false};const ratio=msg/other,difference=msg-other,premium=difference/other*100,max=Math.max(msg,other);if(![ratio,difference,premium].every(Number.isFinite))return {valid:false};return {valid:true,ratio,difference,premium,msgFraction:msg/max,otherFraction:other/max,direction:difference>0?'more':difference<0?'less':'equal'};}
@@ -49,11 +49,11 @@
  const cents=v=>Math.round(Number(v.toLocaleString('en-US',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2}))*100);
  function describe(row,team){
   const arena=row.opponentArena||team.arena||'their home arena',result=calculate(row.ticketPrice,row.opponentArenaMedianPrice);
-  if(!result.valid)return {result,ratio:'',headline:'No '+arena+' price supplied.',detail:'Comparison pending. No ratio calculated.'};
+  if(!result.valid)return {result,ratio:'',headline:'No '+arena+' price was supplied for this game',detail:'The comparison is pending and no ratio is calculated'};
   const shown=ratioText(result.ratio),diff=fmt(Math.abs(cents(row.ticketPrice)-cents(row.opponentArenaMedianPrice))/100),pct=Math.round(Math.abs(result.premium)).toLocaleString('en-US')+'%';
-  if(shown==='1.0×')return {result,ratio:shown,headline:'About the same price.',detail:diff+' '+(result.direction==='less'?'less':'more')+' than the '+arena+' median.'};
-  if(result.direction==='less')return {result,ratio:shown,headline:'The Garden costs less this time.',detail:diff+' less than the '+arena+' median ('+pct+' lower).'};
-  return {result,ratio:shown,headline:'the price. One night at the Garden.',detail:diff+' more than the '+arena+' median ('+pct+' premium).'};
+  if(shown==='1.0×')return {result,ratio:shown,headline:'About the same price as '+arena,detail:diff+' '+(result.direction==='less'?'less':'more')+' than the '+arena+' median'};
+  if(result.direction==='less')return {result,ratio:shown,headline:'The Garden costs less this time',detail:diff+' less than the '+arena+' median, or '+pct+' lower'};
+  return {result,ratio:shown,headline:'the price for one night at the Garden',detail:diff+' more than the '+arena+' median, a '+pct+' premium'};
  }
  const api={config,scenarios,calculate,buildRows,describe,ratioText};if(typeof module!=='undefined'){module.exports=api;return;}scope.MSG_ARENA=api;
  const ease=x=>scope.MSG_NARRATIVE.ease(x);
@@ -63,20 +63,20 @@
   const team=config.teams[row.opponent]||{},color=row.opponentColor||team.primary||'#555',arena=row.opponentArena||team.arena||'Opponent home arena',d=describe(row,team),median=row.ticketBasis==='msg_median'||row.illustrative;
   // Shared MSG ticket: an arena-wide median has no single seat, so no section is claimed.
   if(row.sectionLabel)document.getElementById('ticketSection').textContent=row.sectionLabel;
-  document.getElementById('ticketCategory').textContent=row.illustrative?'Illustrative '+row.priceType+' selection — not an observed listing':row.ticketBasis==='msg_median'?'Median asking price, all MSG listings':document.getElementById('ticketCategory').textContent;
-  slots.copy.innerHTML='<div class="arena-intro"><div class="story-kicker">HOME COURT. DIFFERENT PRICE.</div><h2 class="story-question"></h2></div><article class="opponent-ticket"><div class="ticket-paper"><div class="ticket-head arena-name"></div><div class="ticket-main"><h2 class="ticket-matchup arena-team"></h2><div class="ticket-date arena-city"></div><div class="ticket-section"><span>ALL SECTIONS</span><span>MEDIAN</span></div><div class="ticket-price arena-price"></div><p class="ticket-category">Median asking price at <span class="arena-inline"></span></p></div><div class="ticket-stub"><span>ADMIT ONE</span><span class="ticket-barcode" aria-hidden="true"></span></div></div></article>';
+  document.getElementById('ticketCategory').textContent=row.illustrative?'Illustrative '+row.priceType+' selection, not an observed listing':row.ticketBasis==='msg_median'?'Median asking price across all MSG listings':document.getElementById('ticketCategory').textContent;
+  slots.copy.innerHTML='<div class="arena-intro"><div class="story-kicker">HOME COURT, DIFFERENT PRICE</div><h2 class="story-question"></h2></div><article class="opponent-ticket"><div class="ticket-paper"><div class="ticket-head arena-name"></div><div class="ticket-main"><h2 class="ticket-matchup arena-team"></h2><div class="ticket-date arena-city"></div><div class="ticket-section"><span>ALL SECTIONS</span></div><div class="ticket-price arena-price"></div><p class="ticket-category">Median asking price at <span class="arena-inline"></span></p></div><div class="ticket-stub"><span>ADMIT ONE</span><span class="ticket-barcode" aria-hidden="true"></span></div></div></article>';
   const q=s=>slots.copy.querySelector(s);
   q('.story-question').textContent='What does a typical ticket cost at '+arena+'?';
-  q('.arena-name').textContent=arena.toUpperCase();q('.arena-team').textContent=row.opponent;q('.arena-city').textContent=row.opponentCity||team.city||'';q('.arena-inline').textContent=arena;
+  q('.arena-name').textContent=arena.toUpperCase();q('.arena-team').textContent=row.opponent;q('.arena-team').style.color=(scope.MSG_TEAM_COLORS&&scope.MSG_TEAM_COLORS.colorFor(row.opponent))||color;q('.arena-city').textContent=row.opponentCity||team.city||'';q('.arena-inline').textContent=arena;
   q('.arena-price').textContent=d.result.valid?fmt(row.opponentArenaMedianPrice):'Unavailable';q('.arena-price').classList.toggle('arena-missing',!d.result.valid);
   q('.opponent-ticket').style.setProperty('--opponent-color',color);
   slots.takeaway.innerHTML='<div class="arena-board"><div class="arena-row msg"><span class="arena-label">MADISON SQUARE GARDEN</span><span class="arena-value"></span><div class="arena-track"><i></i></div></div><div class="arena-row other"><span class="arena-label"></span><span class="arena-value"></span><div class="arena-track"><i></i></div></div></div><div class="arena-result"><div class="arena-ratio"></div><div class="arena-difference"><strong></strong><span></span></div></div>';
   const t=s=>slots.takeaway.querySelector(s);
-  t('.msg .arena-value').textContent=fmt(row.ticketPrice);t('.msg .arena-label').textContent=median?'MADISON SQUARE GARDEN · MEDIAN':'MADISON SQUARE GARDEN · '+row.priceType.toUpperCase();
-  t('.other .arena-label').textContent=arena.toUpperCase()+' · MEDIAN';t('.other .arena-value').textContent=d.result.valid?fmt(row.opponentArenaMedianPrice):'Unavailable';t('.other .arena-value').classList.toggle('arena-missing',!d.result.valid);
+  t('.msg .arena-value').textContent=fmt(row.ticketPrice);t('.msg .arena-label').textContent=median?'MADISON SQUARE GARDEN MEDIAN':'MADISON SQUARE GARDEN '+(row.priceType==='low'?'LOWEST PRICE':row.priceType==='high'?'HIGHEST PRICE':'SECTION MEDIAN');
+  t('.other .arena-label').textContent=arena.toUpperCase()+' MEDIAN';t('.other .arena-value').textContent=d.result.valid?fmt(row.opponentArenaMedianPrice):'Unavailable';t('.other .arena-value').classList.toggle('arena-missing',!d.result.valid);
   slots.takeaway.style.setProperty('--opponent-color',color);
   t('.arena-ratio').textContent=d.ratio;t('.arena-ratio').hidden=!d.ratio;t('.arena-difference strong').textContent=d.headline;t('.arena-difference span').textContent=d.detail;
-  slots.footer.textContent=(row.illustrative?'ILLUSTRATIVE PRICES · DEVELOPMENT PREVIEW. ':'')+(median?'':'MSG ticket: '+(row.ticketBasis==='report_cheapest'?'lowest':'highest')+' observed asking price over the full collection period. ')+config.source+'. '+config.methodology;
+  slots.footer.textContent=(row.illustrative?'Illustrative prices for development preview, ':'')+(median?config.methodology:'The MSG ticket is the '+(row.ticketBasis==='report_cheapest'?'lowest':'highest')+' asking price observed over the full collection period');
   view={result:d.result,rows:[t('.msg i'),t('.other i')],board:t('.arena-board'),final:t('.arena-result')};
  },render(row,s,slots){
   if(!view)return;
