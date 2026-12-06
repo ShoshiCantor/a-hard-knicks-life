@@ -1,0 +1,21 @@
+{
+  "games": 41,
+  "unchangedInput": true,
+  "mappedAnchors": 95,
+  "unplaced": [
+    "205",
+    "228",
+    "229"
+  ],
+  "instances": 25853,
+  "definitionTriangles": 26574,
+  "renderedTriangles": 1051183,
+  "priceMin": 214,
+  "priceMax": 11653.84,
+  "all41FieldsFinite": true,
+  "uniqueGameFields": 41,
+  "rotationSeconds": 18,
+  "transitionSeconds": 1.5,
+  "cycleSeconds": 1323.5,
+  "checks": "All rotation holds, transition boundaries and wraparound verified. Source JSON is byte-equivalent in parsed content."
+}

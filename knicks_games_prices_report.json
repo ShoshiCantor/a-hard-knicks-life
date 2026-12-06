@@ -1,0 +1,494 @@
+[
+    {
+        "event_name": "Philadelphia 76ers at New York Knicks",
+        "event_date": "2026-10-20 23:00:00.000",
+        "cheapest": {
+            "price": 875.0,
+            "section": "416"
+        },
+        "most_expensive": {
+            "price": 331810.98,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Orlando Magic at New York Knicks",
+        "event_date": "2026-10-25 23:00:00.000",
+        "cheapest": {
+            "price": 140.0,
+            "section": "420"
+        },
+        "most_expensive": {
+            "price": 67975.76,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Detroit Pistons at New York Knicks",
+        "event_date": "2026-10-28 00:00:00.000",
+        "cheapest": {
+            "price": 150.0,
+            "section": "320"
+        },
+        "most_expensive": {
+            "price": 72461.01,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Brooklyn Nets at New York Knicks",
+        "event_date": "2026-11-03 00:30:00.000",
+        "cheapest": {
+            "price": 145.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 54545.64,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Chicago Bulls at New York Knicks",
+        "event_date": "2026-11-05 00:30:00.000",
+        "cheapest": {
+            "price": 144.0,
+            "section": "321"
+        },
+        "most_expensive": {
+            "price": 34656.76,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Milwaukee Bucks at New York Knicks",
+        "event_date": "2026-11-11 00:30:00.000",
+        "cheapest": {
+            "price": 137.0,
+            "section": "213"
+        },
+        "most_expensive": {
+            "price": 56801.08,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Cleveland Cavaliers at New York Knicks",
+        "event_date": "2026-11-12 00:00:00.000",
+        "cheapest": {
+            "price": 176.0,
+            "section": "420"
+        },
+        "most_expensive": {
+            "price": 26801.16,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Portland Trail Blazers at New York Knicks",
+        "event_date": "2026-11-22 00:30:00.000",
+        "cheapest": {
+            "price": 169.0,
+            "section": "414"
+        },
+        "most_expensive": {
+            "price": 72461.01,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Indiana Pacers at New York Knicks",
+        "event_date": "2026-11-23 01:00:00.000",
+        "cheapest": {
+            "price": 150.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 27146.18,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "NBA Cup: Cleveland Cavaliers at New York Knicks",
+        "event_date": "2026-11-26 00:30:00.000",
+        "cheapest": {
+            "price": 198.0,
+            "section": "414"
+        },
+        "most_expensive": {
+            "price": 81431.51,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "NBA Cup: Miami Heat at New York Knicks",
+        "event_date": "2026-11-28 00:00:00.000",
+        "cheapest": {
+            "price": 264.0,
+            "section": "420"
+        },
+        "most_expensive": {
+            "price": 90376.38,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Atlanta Hawks at New York Knicks",
+        "event_date": "2026-11-29 23:00:00.000",
+        "cheapest": {
+            "price": 163.0,
+            "section": "420"
+        },
+        "most_expensive": {
+            "price": 67975.76,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "TBD at New York Knicks",
+        "event_date": "2026-12-04 08:30:00.000",
+        "cheapest": {
+            "price": 350.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 23605.0,
+            "section": "212"
+        }
+    },
+    {
+        "event_name": "Utah Jazz at New York Knicks",
+        "event_date": "2026-12-24 00:30:00.000",
+        "cheapest": {
+            "price": 218.0,
+            "section": "320"
+        },
+        "most_expensive": {
+            "price": 28941.55,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "San Antonio Spurs at New York Knicks",
+        "event_date": "2026-12-25 17:00:00.000",
+        "cheapest": {
+            "price": 391.0,
+            "section": "219"
+        },
+        "most_expensive": {
+            "price": 238418.1,
+            "section": "FLOOR 12"
+        }
+    },
+    {
+        "event_name": "Brooklyn Nets at New York Knicks",
+        "event_date": "2026-12-27 23:00:00.000",
+        "cheapest": {
+            "price": 272.0,
+            "section": "213"
+        },
+        "most_expensive": {
+            "price": 32363.29,
+            "section": "VIP11"
+        }
+    },
+    {
+        "event_name": "Denver Nuggets at New York Knicks",
+        "event_date": "2027-01-12 00:30:00.000",
+        "cheapest": {
+            "price": 168.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 14700.31,
+            "section": "FLOOR 1"
+        }
+    },
+    {
+        "event_name": "Miami Heat at New York Knicks",
+        "event_date": "2027-01-15 00:30:00.000",
+        "cheapest": {
+            "price": 209.0,
+            "section": "213"
+        },
+        "most_expensive": {
+            "price": 27554.92,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Dallas Mavericks at New York Knicks",
+        "event_date": "2027-01-17 00:30:00.000",
+        "cheapest": {
+            "price": 207.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 29800.0,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Minnesota Timberwolves at New York Knicks",
+        "event_date": "2027-01-18 22:00:00.000",
+        "cheapest": {
+            "price": 177.0,
+            "section": "226"
+        },
+        "most_expensive": {
+            "price": 9115.3,
+            "section": "FLOOR 1"
+        }
+    },
+    {
+        "event_name": "Toronto Raptors at New York Knicks",
+        "event_date": "2027-01-21 00:30:00.000",
+        "cheapest": {
+            "price": 164.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 27146.18,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Los Angeles Clippers at New York Knicks",
+        "event_date": "2027-01-25 00:00:00.000",
+        "cheapest": {
+            "price": 157.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 17957.75,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Phoenix Suns at New York Knicks",
+        "event_date": "2027-01-27 00:30:00.000",
+        "cheapest": {
+            "price": 154.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 34307.6,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Atlanta Hawks at New York Knicks",
+        "event_date": "2027-01-29 00:00:00.000",
+        "cheapest": {
+            "price": 156.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 5461.28,
+            "section": "FLOOR 1"
+        }
+    },
+    {
+        "event_name": "Los Angeles Lakers at New York Knicks",
+        "event_date": "2027-01-31 01:30:00.000",
+        "cheapest": {
+            "price": 257.0,
+            "section": "213"
+        },
+        "most_expensive": {
+            "price": 80826.74,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Toronto Raptors at New York Knicks",
+        "event_date": "2027-02-05 00:30:00.000",
+        "cheapest": {
+            "price": 164.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 20748.99,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Charlotte Hornets at New York Knicks",
+        "event_date": "2027-02-10 00:30:00.000",
+        "cheapest": {
+            "price": 148.0,
+            "section": "414"
+        },
+        "most_expensive": {
+            "price": 21274.5,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Golden State Warriors at New York Knicks",
+        "event_date": "2027-02-14 01:30:00.000",
+        "cheapest": {
+            "price": 278.0,
+            "section": "419"
+        },
+        "most_expensive": {
+            "price": 89773.5,
+            "section": "FLOOR 4"
+        }
+    },
+    {
+        "event_name": "Oklahoma City Thunder at New York Knicks",
+        "event_date": "2027-02-26 00:30:00.000",
+        "cheapest": {
+            "price": 226.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 13895.46,
+            "section": "Floor 4"
+        }
+    },
+    {
+        "event_name": "Philadelphia 76ers at New York Knicks",
+        "event_date": "2027-02-28 01:30:00.000",
+        "cheapest": {
+            "price": 305.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 14979.79,
+            "section": "FLOOR 8"
+        }
+    },
+    {
+        "event_name": "Milwaukee Bucks at New York Knicks",
+        "event_date": "2027-03-01 00:30:00.000",
+        "cheapest": {
+            "price": 170.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 20731.47,
+            "section": "Floor 5"
+        }
+    },
+    {
+        "event_name": "Memphis Grizzlies at New York Knicks",
+        "event_date": "2027-03-03 00:30:00.000",
+        "cheapest": {
+            "price": 150.0,
+            "section": "226"
+        },
+        "most_expensive": {
+            "price": 21274.5,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Boston Celtics at New York Knicks",
+        "event_date": "2027-03-14 16:00:00.000",
+        "cheapest": {
+            "price": 293.0,
+            "section": "416"
+        },
+        "most_expensive": {
+            "price": 14228.22,
+            "section": "Floor 4"
+        }
+    },
+    {
+        "event_name": "Sacramento Kings at New York Knicks",
+        "event_date": "2027-03-17 23:30:00.000",
+        "cheapest": {
+            "price": 161.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 20666.8,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Washington Wizards at New York Knicks",
+        "event_date": "2027-03-20 17:00:00.000",
+        "cheapest": {
+            "price": 229.0,
+            "section": "222"
+        },
+        "most_expensive": {
+            "price": 26568.69,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "New Orleans Pelicans at New York Knicks",
+        "event_date": "2027-03-23 23:30:00.000",
+        "cheapest": {
+            "price": 164.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 20666.8,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Houston Rockets at New York Knicks",
+        "event_date": "2027-03-24 23:30:00.000",
+        "cheapest": {
+            "price": 168.0,
+            "section": "418"
+        },
+        "most_expensive": {
+            "price": 22876.62,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Charlotte Hornets at New York Knicks",
+        "event_date": "2027-04-01 23:30:00.000",
+        "cheapest": {
+            "price": 166.0,
+            "section": "210"
+        },
+        "most_expensive": {
+            "price": 20666.8,
+            "section": "VIPE"
+        }
+    },
+    {
+        "event_name": "Boston Celtics at New York Knicks",
+        "event_date": "2027-04-04 23:30:00.000",
+        "cheapest": {
+            "price": 247.0,
+            "section": "416"
+        },
+        "most_expensive": {
+            "price": 18330.45,
+            "section": "FLOOR 2"
+        }
+    },
+    {
+        "event_name": "Detroit Pistons at New York Knicks",
+        "event_date": "2027-04-09 23:00:00.000",
+        "cheapest": {
+            "price": 195.0,
+            "section": "220"
+        },
+        "most_expensive": {
+            "price": 12841.45,
+            "section": "Floor 4"
+        }
+    },
+    {
+        "event_name": "Indiana Pacers at New York Knicks",
+        "event_date": "2027-04-11 22:00:00.000",
+        "cheapest": {
+            "price": 180.0,
+            "section": "226"
+        },
+        "most_expensive": {
+            "price": 27018.04,
+            "section": "VIPE"
+        }
+    }
+]

@@ -2,15 +2,16 @@
 (() => {
 const T=window.THREE, source=window.MSG_DATA, mapping=window.MSG_MAPPING, model=window.MSG_MODEL;
 const games=source.games, anchors=mapping.mapping, COUNT=games.length, TURN=source.rotationSeconds, FADE=1.5, PERIOD=TURN+FADE;
-const MIN=200, MAX=12000, logMin=Math.log(MIN), logRange=Math.log(MAX/MIN), TEX_SIZE=512, EXTENT=.108;
+const SCALE=window.MSG_PRICE_SCALE, MIN=SCALE.stops[0].price, MAX=SCALE.stops.at(-1).price, TEX_SIZE=512, EXTENT=.108;
 const status=document.getElementById('status');
 const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
 const dateFmt=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 function positive(x){return typeof x==='number' && Number.isFinite(x) && x>0;}
-function normalize(v){return Math.max(0,Math.min(1,(Math.log(v)-logMin)/logRange));}
+const normalize=SCALE.normalize;
 function smooth(x){return x*x*(3-2*x);}
 const N=window.MSG_NARRATIVE;
 const comparisonJoin=N.join(games,window.MSG_COMPARISONS||[],anchors);
+const markerJoin=window.MSG_MARKERS.join(games,window.MSG_PRICE_REPORT||[],anchors);let priceMarkers;
 // Synthetic rows exist only behind both explicit development flags.
 const incomeParams=new URLSearchParams(location.search),incomePreview=incomeParams.get('dev')==='1'&&incomeParams.get('comparison')==='median_income';
 if(incomePreview){const i=Math.max(0,Math.min(COUNT-1,(Number(incomeParams.get('game'))||1)-1)),g=games[i],testPrice=Number(incomeParams.get('price'))||1500;
@@ -30,12 +31,11 @@ function stateAt(seconds){return timeline.stateAt(seconds);}
 let sectionMarker=null,storyView=null,focusSamples=[],focusTargets=new Map(),focusMasks=new Map();
 const baseCameraPosition=new T.Vector3(.22,-.27,.25),baseTarget=new T.Vector3(0,0,.022);
 // Palette sampled in sRGB. The same lookup is used by the legend and all games.
-const stops=['#2445a7','#168cc7','#20cbb0','#9cdd58','#f8df48','#f38936','#e3423c','#a81765'];
-const bytes=new Uint8Array(256*4);
-for(let i=0;i<256;i++){const z=i/255*(stops.length-1),j=Math.min(stops.length-2,Math.floor(z)),a=new T.Color(stops[j]),b=new T.Color(stops[j+1]);a.lerp(b,z-j);bytes[i*4]=Math.round(a.r*255);bytes[i*4+1]=Math.round(a.g*255);bytes[i*4+2]=Math.round(a.b*255);bytes[i*4+3]=255;}
-const cssStops=[];const toSRGB=c=>c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055;for(let i=0;i<256;i++)cssStops.push('rgb('+[0,1,2].map(k=>Math.round(toSRGB(bytes[i*4+k]/255)*255)).join(',')+') '+(i/255*100)+'%');document.getElementById('scale').style.background='linear-gradient(90deg,'+cssStops.join(',')+')';
+const bytes=new Uint8Array(256*4),cssStops=[];
+for(let i=0;i<256;i++){const rgb=SCALE.colorAt(i/255);for(let k=0;k<3;k++)bytes[i*4+k]=Math.round(SCALE.linear(rgb[k])*255);bytes[i*4+3]=255;cssStops.push('rgb('+rgb.join(',')+') '+(i/255*100)+'%');}
+document.getElementById('scale').style.background='linear-gradient(90deg,'+cssStops.join(',')+')';
 const palette=new T.DataTexture(bytes,256,1,T.RGBAFormat);palette.minFilter=palette.magFilter=T.LinearFilter;palette.needsUpdate=true;
-for(const v of [200,500,1000,2000,5000,12000]){const el=document.createElement('span');el.style.left=normalize(v)*100+'%';el.textContent=v>=1000?'$'+(v/1000)+'k':'$'+v;document.getElementById('ticks').append(el);}
+for(const v of SCALE.stops.map(s=>s.price)){const el=document.createElement('span');el.style.left=normalize(v)*100+'%';el.textContent=v>=1000?'$'+(v/1000)+'k':'$'+v;document.getElementById('ticks').append(el);}
 // Preserve observed medians. Impute only a visual scalar for absent entries.
 const visualValues=games.map(g=>anchors.map(a=>{
  if(positive(g.sections[a.id]))return normalize(g.sections[a.id]);
@@ -107,7 +107,7 @@ function createScene(){
    mesh.instanceMatrix.array.set(matrices);mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;mesh.name=b.tag+' / '+resource.name;mesh.userData.colored=colored;root.add(mesh);
   }instances+=b.count;
  }
- window.MSG_DIAGNOSTICS={instances,sourceMeshes:model.meshes.length,mappedSections:anchors.length,unplaced:mapping.unplacedDatasetSections,range:[MIN,MAX],rotationSeconds:TURN,boundarySeconds:FADE,cycleSeconds:timeline.total,valuesUnmodified:true,comparisonGames:comparisonJoin.byGame.size,comparisonErrors:comparisonJoin.errors};
+ window.MSG_DIAGNOSTICS={instances,sourceMeshes:model.meshes.length,mappedSections:anchors.length,unplaced:mapping.unplacedDatasetSections,range:[MIN,MAX],rotationSeconds:TURN,boundarySeconds:FADE,cycleSeconds:timeline.total,valuesUnmodified:true,comparisonGames:comparisonJoin.byGame.size,comparisonErrors:comparisonJoin.errors,comparisonWarnings:comparisonJoin.warnings,markerErrors:markerJoin.errors,markerGames:markerJoin.byGame.size,priceScale:SCALE.stops};
  // Bound every transformed mesh, including architecture, before placing text.
  root.updateMatrixWorld(true);
  const box=new T.Box3().setFromObject(root);
@@ -115,7 +115,7 @@ function createScene(){
  const point=new T.Vector3(),matrix=new T.Matrix4();
  for(const mesh of root.children){if(!mesh.isInstancedMesh)continue;mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
  for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,matrix);if(mesh.userData.colored){const center=b.getCenter(new T.Vector3()).applyMatrix4(matrix);focusSamples.push(center);}for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){point.set(x,y,z).applyMatrix4(matrix);arenaBounds.radius=Math.max(arenaBounds.radius,Math.hypot(point.x,point.y));}}}
- storyView=window.MSG_STORY_VIEW();comparisonRenderers.set('minimum_wage',storyView);
+ priceMarkers=window.MSG_MARKERS.create();storyView=window.MSG_STORY_VIEW();comparisonRenderers.set('minimum_wage',storyView);
  for(const [type,adapter] of Object.entries(customAdapters))comparisonRenderers.set(type,{render:(row,state,origin)=>storyView.render(row,state,origin,adapter)});
  resize();window.addEventListener('resize',resize);
 }
@@ -136,7 +136,7 @@ function updateOrbit(s){}
 function updateLabels(s){
  if(shown!==s.game){shown=s.game;const g=games[s.game];document.getElementById('gameCounter').textContent=(s.game+1)+'/'+COUNT;document.getElementById('matchup').textContent=g.eventName;document.getElementById('gameNumber').textContent='GAME '+String(s.game+1).padStart(2,'0')+' / '+COUNT;
  document.getElementById('shoshiOpponent').textContent=g.eventName.replace(/^NBA Cup:\s*/i,'').replace(/ at New York Knicks$/i,'');document.getElementById('shoshiDate').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(g.eventDate+'T12:00:00Z'));
- const time=document.getElementById('gameDate');time.dateTime=g.eventDate;time.textContent=dateFmt.format(new Date(g.eventDate+'T12:00:00Z'));const caption=g.eventName.replace(' at ',' @ ')+'  |  '+time.textContent;const stats=sectionStats(g);for(const [id,key] of [['statMin','min'],['statMedian','median'],['statMax','max']])document.getElementById(id).textContent=stats?fmt.format(stats[key]):'—';document.getElementById('gameCaption').textContent=caption;document.getElementById('captionAccessible').textContent=caption;document.getElementById('gameSelect').value=String(s.game);const preview=document.getElementById('previewGame');if(preview){preview.value=String(s.game);devScrub.max=timeline.lengths[s.game];}updateTable();}
+ const time=document.getElementById('gameDate');time.dateTime=g.eventDate;time.textContent=dateFmt.format(new Date(g.eventDate+'T12:00:00Z'));const caption=g.eventName.replace(' at ',' @ ')+'  |  '+time.textContent;document.getElementById('gameCaption').textContent=caption;document.getElementById('captionAccessible').textContent=caption;document.getElementById('gameSelect').value=String(s.game);const preview=document.getElementById('previewGame');if(preview){preview.value=String(s.game);devScrub.max=timeline.lengths[s.game];}updateTable();}
  document.getElementById('phase').textContent=s.transition?'TRANSITIONING TO GAME '+String(s.next+1).padStart(2,'0'):'';
  document.body.dataset.game=String(s.game+1);document.body.dataset.phase=s.transition?'transition':'rotation';
 }
@@ -151,7 +151,7 @@ function maskFor(section){
 }
 function targetFor(row){
  if(focusTargets.has(row.section))return focusTargets.get(row.section);
- const a=row.anchor;let best=null,distance=Infinity;
+ const a=row.anchor;if(!a)return null;let best=null,distance=Infinity;
  for(const p of focusSamples){const d=(p.x-a.x)**2+(p.y-a.y)**2;if(d<distance){distance=d;best=p;}}
  const target=best?best.clone():new T.Vector3(a.x,a.y,.025);focusTargets.set(row.section,target);return target;
 }
@@ -161,14 +161,16 @@ function updateNarrative(s){
  // Every frame derives from one clock. Seeking or crossing a game boundary resets all effects.
  camera.position.copy(baseCameraPosition);camera.zoom=1;camera.lookAt(baseTarget);uniforms.focusStrength.value=0;sectionMarker.visible=false;
  if(active){
-  const local=targetFor(row),world=local.clone().applyAxisAngle(new T.Vector3(0,0,1),-s.angle);
-  const target=baseTarget.clone().lerp(world,story.focus*.82),offset=target.clone().sub(baseTarget);
-  camera.position.add(offset);camera.lookAt(target);camera.zoom=1+story.focus*.75;camera.updateProjectionMatrix();camera.updateMatrixWorld();
-  uniforms.focusMask.value=maskFor(row.section);uniforms.focusStrength.value=story.focus;sectionMarker.visible=story.index===1||story.index===2;sectionMarker.position.copy(world);sectionMarker.quaternion.copy(camera.quaternion);sectionMarker.material.opacity=story.focus*(1-story.ticket);
+  const local=targetFor(row),world=(local||baseTarget).clone().applyAxisAngle(new T.Vector3(0,0,1),-s.angle);
+  const target=baseTarget.clone().lerp(world,(local?story.focus:0)*.82),offset=target.clone().sub(baseTarget);
+  camera.position.add(offset);camera.lookAt(target);camera.zoom=1+(local?story.focus:0)*.75;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  if(local)uniforms.focusMask.value=maskFor(row.anchor.id);uniforms.focusStrength.value=local?story.focus:0;sectionMarker.visible=!!local&&(story.index===1||story.index===2);sectionMarker.position.copy(world);sectionMarker.quaternion.copy(camera.quaternion);sectionMarker.material.opacity=story.focus*(1-story.ticket);
   const screen=world.project(camera);handler.render(row,story,{x:(screen.x+1)*viewW/2,y:(1-screen.y)*viewH/2});
  }else{if(storyView)storyView.reset();camera.updateProjectionMatrix();camera.updateMatrixWorld();}
  // A future lighting bridge can subscribe to the same game/blend/section state.
- window.MSG_EXHIBITION_STATE={game:s.game,eventDate:games[s.game].eventDate,nextGame:s.next,angle:s.angle,blend:s.blend,comparisonType:active?row.comparisonType:null,section:active?row.section:null,phase:story?story.phase:'arena',focus:story?story.focus:0};
+ window.MSG_EXHIBITION_STATE={game:s.game,eventDate:games[s.game].eventDate,nextGame:s.next,angle:s.angle,blend:s.blend,comparisonType:active?row.comparisonType:null,section:active?row.section:null,phase:story?story.phase:'arena',focus:row?.anchor&&story?story.focus:0,sectionMapped:!!row?.anchor,priceScaleVersion:SCALE.version};
+ const presence=s.transition?0:story?(story.index===0?N.ease((s.within-.6)/1.2):story.index===1?1-N.ease(story.progress*3):story.index===6?N.ease((story.exit-.65)/.35):0):N.ease((s.within-.6)/1.2);
+ priceMarkers.render(markerJoin.byGame.get(s.game),presence,r=>{const local=targetFor(r);if(!local)return null;const v=local.clone().applyAxisAngle(new T.Vector3(0,0,1),-s.angle).project(camera);return {x:(v.x+1)*viewW/2,y:(1-v.y)*viewH/2};});
  if(window.MSG_LIGHTING&&typeof window.MSG_LIGHTING.update==='function')window.MSG_LIGHTING.update(window.MSG_EXHIBITION_STATE);
 }
 function render(now){const dt=(now-last)/1000;last=now;if(running&&!document.hidden)elapsed+=Math.max(0,dt);const s=stateAt(elapsed);root.rotation.z=-s.angle;uniforms.heatCurrent.value=fieldFor(s.game);uniforms.heatNext.value=fieldFor(s.next);uniforms.heatBlend.value=s.blend;updateLabels(s);

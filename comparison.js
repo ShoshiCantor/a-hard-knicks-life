@@ -2,12 +2,13 @@
 // Pure, clock-driven comparison model. No timers and no mutations to price data.
 (function(scope){
  const PHASES=['establish','focus','ticket','question','labor','takeaway','return'];
- const DEFAULT_DURATIONS=[3,3,5,4,7,6,3];
- const categories={low:'Cheapest observed ticket within the analyzed data',median:'Representative section median price',high:'Highest observed ticket price within the analyzed data'};
+ const DEFAULT_DURATIONS=[6,3,5,4,7,6,3];
+ const S=typeof module!=='undefined'?require('./sections.js'):scope.MSG_SECTIONS;
+ const categories={low:'Lowest observed asking price',median:'Representative section median',high:'Highest observed premium asking price'};
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);};
  function opponentOf(name){return name.replace(/^NBA Cup:\s*/i,'').replace(/ at New York Knicks$/i,'').trim().toLowerCase();}
  function join(games,rows,anchors){
-  const byGame=new Map(),errors=[];
+  const byGame=new Map(),errors=[],warnings=[];
   for(const r of Array.isArray(rows)?rows:[]){
    if(!r||typeof r!=='object'){errors.push({error:'Invalid comparison row'});continue;}
    const matches=games.map((g,i)=>({g,i})).filter(x=>x.g.eventDate===r.eventDate);
@@ -18,11 +19,11 @@
    if(!error&&(!categories[r.priceType]||!Number.isFinite(r.ticketPrice)||r.ticketPrice<=0))error='Invalid ticket';
    if(!error&&r.comparisonType==='minimum_wage'&&r.hourlyWage!==17)error='Unexpected wage benchmark';
    if(!error&&r.comparisonType==='median_income'&&(!Number.isFinite(r.annualHouseholdIncome)||r.annualHouseholdIncome<=0))error='Invalid household income benchmark';
-   if(!error&&!anchors.some(a=>a.id===String(r.section)))error='Section is not mapped';
    if(error){errors.push({date:r.eventDate,opponent:r.opponent,error});continue;}
-   byGame.set(m.i,Object.freeze({...r,section:String(r.section),anchor:anchors.find(a=>a.id===String(r.section))}));
+   const anchor=S.resolve(r.section,anchors);if(!anchor)warnings.push({date:r.eventDate,section:r.section,warning:'Section location unavailable; no highlight or leader line'});
+   byGame.set(m.i,Object.freeze({...r,section:String(r.section),anchor}));
   }
-  return {byGame,errors};
+  return {byGame,errors,warnings};
  }
  function createTimeline(games,byGame,implemented,durations=DEFAULT_DURATIONS,turn=18,fade=1.5,durationsByType={}){
   if(durations.length!==PHASES.length||!durations.every(x=>Number.isFinite(x)&&x>=.5))throw Error('Each phase needs at least 0.5 seconds');
@@ -44,13 +45,13 @@
  function laborAt(row,progress){
   const cents=Math.round(row.ticketPrice*100),earnedCents=Math.min(cents,Math.round(cents*clamp(progress))),earned=earnedCents/100;
   const hours=earned/row.hourlyWage,totalHours=row.ticketPrice/row.hourlyWage;
-  const unitHours=totalHours<=8?1:totalHours<=80?8:40,unit=unitHours===1?'hour':unitHours===8?'workday':'workweek';
+  const unitHours=totalHours<=8?1:totalHours<=80?8:totalHours<2080?40:2080,unit=unitHours===1?'hour':unitHours===8?'workday':unitHours===40?'workweek':'work year';
   const totalUnits=totalHours/unitHours;
   // Max 30 marks, including extreme future values. Every partial mark is proportional.
   const unitsPerBlock=Math.max(1,Math.ceil(totalUnits/30)),blockHours=unitHours*unitsPerBlock,count=Math.ceil(totalHours/blockHours);
   const fills=Array.from({length:count},(_,i)=>clamp((hours-i*blockHours)/blockHours));
   const capacities=Array.from({length:count},(_,i)=>clamp((totalHours-i*blockHours)/blockHours));
-  return {earned,hours,totalHours,progress:earnedCents/cents,unit,unitHours,unitsPerBlock,blockHours,fills,capacities,days:totalHours/8,weeks:totalHours/40,weeklyIncomePercent:row.ticketPrice/(row.hourlyWage*40)*100};
+  return {earned,hours,totalHours,progress:earnedCents/cents,unit,unitHours,unitsPerBlock,blockHours,fills,capacities,days:totalHours/8,weeks:totalHours/40,years:totalHours/2080,weeklyIncomePercent:row.ticketPrice/(row.hourlyWage*40)*100};
  }
  const api={PHASES,DEFAULT_DURATIONS,categories,join,createTimeline,storyAt,laborAt,ease};
  if(typeof module!=='undefined')module.exports=api;else scope.MSG_NARRATIVE=api;

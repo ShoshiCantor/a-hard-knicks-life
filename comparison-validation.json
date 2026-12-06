@@ -1,19 +1,75 @@
 {
-  "matchedGames": 14,
-  "chronologicalGames": 41,
-  "cycleSeconds": 900.8999999999994,
-  "storySeconds": 27,
-  "otherGameSeconds": 18,
-  "spursHours": 46.680588235294124,
-  "extremeValuesPreserved": true,
+  "comparisons": 26,
+  "wage": 14,
+  "income": 12,
+  "reportGames": 41,
+  "markerCount": 82,
+  "joinErrors": [],
+  "unmappedComparisons": [
+    {
+      "date": "2027-01-25",
+      "section": "VIPE",
+      "warning": "Section location unavailable; no highlight or leader line"
+    },
+    {
+      "date": "2026-12-27",
+      "section": "VIP11",
+      "warning": "Section location unavailable; no highlight or leader line"
+    },
+    {
+      "date": "2027-03-24",
+      "section": "VIPE",
+      "warning": "Section location unavailable; no highlight or leader line"
+    }
+  ],
+  "unmappedMarkerSections": [
+    "VIP11",
+    "VIPE"
+  ],
+  "cycleSeconds": 1323.5,
+  "scale": [
+    {
+      "price": 200,
+      "at": 0,
+      "color": "#17458f"
+    },
+    {
+      "price": 250,
+      "at": 0.12,
+      "color": "#006bb6"
+    },
+    {
+      "price": 500,
+      "at": 0.38,
+      "color": "#419ac4"
+    },
+    {
+      "price": 1000,
+      "at": 0.62,
+      "color": "#f0c88a"
+    },
+    {
+      "price": 2000,
+      "at": 0.8,
+      "color": "#f58426"
+    },
+    {
+      "price": 5000,
+      "at": 0.94,
+      "color": "#d65314"
+    },
+    {
+      "price": 12000,
+      "at": 1,
+      "color": "#9e330d"
+    }
+  ],
   "checks": [
-    "date and opponent join",
-    "missing data and unsupported comparison fallback",
-    "cent-accurate earnings",
-    "proportional partial blocks",
-    "rounded source values",
-    "100 complete loops",
-    "all phase boundaries",
-    "full return/reset"
+    "source parity and assignment preservation",
+    "all comparison arithmetic across 101 progress positions",
+    "floor normalization and VIP fallback",
+    "all report games and selected prices",
+    "marker layout across viewports and rotation",
+    "100 loop cycles and phase resets"
   ]
 }

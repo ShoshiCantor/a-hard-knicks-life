@@ -18,10 +18,12 @@ window.MSG_STORY_VIEW=function(){
   $('ticketMatchup').textContent=next.opponent+' @ New York Knicks';$('ticketDate').textContent=date.format(new Date(next.eventDate+'T12:00:00Z'));
   $('ticketSection').textContent='SECTION '+next.section;$('ticketPriceType').textContent=next.priceType.toUpperCase();$('ticketPrice').textContent=money.format(next.ticketPrice);$('ticketCategory').textContent=N.categories[next.priceType];
   callout.textContent='SECTION '+next.section;
+  if(!next.anchor)$('ticketCategory').textContent+=' · Section location unavailable';
   if(adapter){adapter.prepare(next,slots);return;}
-  const l=N.laborAt(next,1);$('takeawayHours').textContent=one.format(l.totalHours);
-  $('takeawayDays').textContent=next.eventDate==='2026-12-25'?'Nearly six workdays. One ticket.':(l.totalHours>80?one.format(l.weeks)+' workweeks. One ticket.':one.format(l.days)+' workdays. One ticket.');
-  $('takeawayCategory').textContent=next.priceType==='low'?"And that’s the cheapest ticket we observed.":next.priceType==='median'?'For a representative section median ticket.':'For the highest-priced ticket we observed.';
+  const l=N.laborAt(next,1);$('takeawayHours').textContent=l.years>=1?l.years.toFixed(2):one.format(l.totalHours);
+  $('takeawayHours').nextElementSibling.textContent=l.years>=1?'YEARS OF FULL-TIME WORK':'HOURS OF WORK';
+  $('takeawayDays').textContent=l.years>=1?'40 hours a week. 52 weeks a year. One ticket.':(l.totalHours>80?one.format(l.weeks)+' workweeks. One ticket.':one.format(l.days)+' workdays. One ticket.');
+  $('takeawayCategory').textContent=N.categories[next.priceType]+'.';
   $('workGrid').replaceChildren();blocks=l.fills.map((_,i)=>{const b=document.createElement('div');b.className='work-block';b.style.setProperty('--capacity',l.capacities[i]);$('workGrid').append(b);return b;});
   const hours=l.blockHours;$('workKey').textContent='Each block = '+l.unitsPerBlock+' '+l.unit+(l.unitsPerBlock>1?'s':'')+' · '+money.format(hours*next.hourlyWage)+(hours===8?' / 8 hours':hours===40?' / 40 hours':' / '+hours+' hours');
   
@@ -32,7 +34,7 @@ window.MSG_STORY_VIEW=function(){
   prepare(next,adapter);root.hidden=false;document.body.classList.add('story-active');
   const p=s.ticket;root.style.setProperty('--story-presence',p);document.body.style.setProperty('--arena-ui',1-Math.max(s.focus*.85,p));
   root.style.setProperty('--ticket-detail',s.index>=3?.43:1);
-  callout.hidden=!(s.index===1||s.index===2&&s.progress<.35);callout.style.left=origin.x+'px';callout.style.top=origin.y+'px';callout.style.opacity=s.focus;
+  callout.hidden=!next.anchor||!(s.index===1||s.index===2&&s.progress<.35);callout.style.left=origin.x+'px';callout.style.top=origin.y+'px';callout.style.opacity=s.focus;
   // Read the untransformed CSS box: a transformed rect cannot serve as an origin.
   const ticket=$('admissionTicket'),cx=ticket.offsetLeft+ticket.offsetWidth/2,cy=ticket.offsetTop+ticket.offsetHeight/2;
   ticket.style.transform=`translate(${(origin.x-cx)*(1-p)}px,${(origin.y-cy)*(1-p)}px) scale(${.045+.955*p}) rotate(${(1-p)*-9}deg)`;
@@ -44,7 +46,7 @@ window.MSG_STORY_VIEW=function(){
   $('laborVisual').style.opacity=s.index===4?1:0;
   $('takeaway').style.opacity=final?(s.index===5?N.ease(Math.min(1,s.progress*3)):1-s.exit):0;
   $('storyFooter').style.opacity=comparing?1-s.exit:0;
-  const l=N.laborAt(next,s.labor);$('earnings').textContent=money.format(l.earned);$('laborRunning').textContent=one.format(l.hours)+' hours worked';
+  const l=N.laborAt(next,s.labor);$('earnings').textContent=money.format(l.earned);const large=l.years>=1?(l.hours/2080).toFixed(2)+' years of full-time work':l.weeks>2?one.format(l.hours/40)+' workweeks':null,scaleBlend=large?N.ease((s.labor-.12)/.16):0; $('laborRunning').innerHTML='<span style="opacity:'+(1-scaleBlend)+'">'+one.format(l.hours)+' hours worked</span><span style="opacity:'+scaleBlend+'">'+(large||'')+'</span>';
   blocks.forEach((b,i)=>b.style.setProperty('--filled',l.fills[i]));$('laborProgressFill').style.transform=`scaleX(${l.progress})`;$('laborProgress').setAttribute('aria-valuenow',(l.progress*100).toFixed(1));
   root.dataset.phase=s.phase;
  }
