@@ -37,7 +37,7 @@
   q('.income-annual').textContent=a.annualMode&&!a.multiYear?num(a.spent/a.annual*100)+'% of annual household income':'';
   slots.takeaway.querySelector('.income-percent').innerHTML=num(a.annualMode?a.annualPercent:a.monthlyPercent)+'%<small>of '+(a.annualMode?"one year’s":"one month’s")+' median NYC household income</small>';
   slots.takeaway.querySelector('.takeaway-days').textContent=a.multiYear?(a.years>=3.9&&a.years<4?'Nearly four years of household income':a.years.toFixed(2)+' years of household income')+' for one ticket to one game':'All for one ticket to one game';
-  const basis=row.illustrative?'an illustrative '+money(row.ticketPrice)+' ticket':row.priceType==='low'?'the lowest observed asking price':row.priceType==='high'?'the highest observed premium asking price':'a representative section median';slots.takeaway.querySelector('.income-category').textContent=a.months>1?num(a.months)+' months of gross household income at '+basis:basis.charAt(0).toUpperCase()+basis.slice(1);
+  const basis=row.illustrative?'an illustrative '+money(row.ticketPrice)+' ticket':row.priceType==='median'?'a representative section median':'the '+scope.MSG_NARRATIVE.categoryFor(row).toLowerCase();slots.takeaway.querySelector('.income-category').textContent=a.months>1?num(a.months)+' months of gross household income at '+basis:basis.charAt(0).toUpperCase()+basis.slice(1);
  },reset(){marks=[];}};
  scope.MSG_COMPARISON_ADAPTERS={...(scope.MSG_COMPARISON_ADAPTERS||{}),median_income:adapter};
 })(typeof window!=='undefined'?window:globalThis);

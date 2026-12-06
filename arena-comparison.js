@@ -76,7 +76,7 @@
   t('.other .arena-label').textContent=arena.toUpperCase()+' MEDIAN';t('.other .arena-value').textContent=d.result.valid?fmt(row.opponentArenaMedianPrice):'Unavailable';t('.other .arena-value').classList.toggle('arena-missing',!d.result.valid);
   slots.takeaway.style.setProperty('--opponent-color',color);
   t('.arena-ratio').textContent=d.ratio;t('.arena-ratio').hidden=!d.ratio;t('.arena-difference strong').textContent=d.headline;t('.arena-difference span').textContent=d.detail;
-  slots.footer.textContent=(row.illustrative?'Illustrative prices for development preview, ':'')+(median?config.methodology:'The MSG ticket is the '+(row.ticketBasis==='report_cheapest'?'lowest':'highest')+' asking price observed over the full collection period');
+  slots.footer.textContent=(row.illustrative?'Illustrative prices for development preview, ':'')+(median?'':'The MSG ticket is the '+(row.ticketBasis==='report_cheapest'?'lowest':'highest')+' asking price observed over the full collection period');
   view={result:d.result,rows:[t('.msg i'),t('.other i')],board:t('.arena-board'),final:t('.arena-result')};
  },render(row,s,slots){
   if(!view)return;

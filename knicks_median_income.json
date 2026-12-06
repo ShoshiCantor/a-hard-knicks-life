@@ -56,6 +56,20 @@
     "annualIncomePercent": 97.19915729666498
   },
   {
+    "eventDate": "2026-12-06",
+    "opponent": "Washington Wizards",
+    "priceType": "high",
+    "section": "212",
+    "ticketPrice": 23605.0,
+    "collectionMethod": "full_collection_period",
+    "comparisonType": "median_income",
+    "annualHouseholdIncome": 83778,
+    "monthlyHouseholdIncome": 6981.5,
+    "monthlyIncomePercent": 338.1078564778343,
+    "monthsOfIncome": 3.381078564778343,
+    "annualIncomePercent": 28.175654706486192
+  },
+  {
     "eventDate": "2026-12-27",
     "opponent": "Brooklyn Nets",
     "priceType": "high",

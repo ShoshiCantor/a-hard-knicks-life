@@ -1,7 +1,7 @@
 'use strict';
 (() => {
 const T=window.THREE, source=window.MSG_DATA, mapping=window.MSG_MAPPING, model=window.MSG_MODEL;
-const games=source.games, anchors=mapping.mapping, COUNT=games.length, TURN=source.rotationSeconds, FADE=1.5, PERIOD=TURN+FADE;
+const corrections=window.MSG_SCHEDULE_CORRECTIONS||[],games=window.MSG_NARRATIVE.applySchedule(source.games,corrections),priceReport=window.MSG_NARRATIVE.applyReport(window.MSG_PRICE_REPORT||[],corrections), anchors=mapping.mapping, COUNT=games.length, TURN=source.rotationSeconds, FADE=1.5, PERIOD=TURN+FADE;
 const SCALE=window.MSG_PRICE_SCALE, MIN=SCALE.stops[0].price, MAX=SCALE.stops.at(-1).price, TEX_SIZE=512, EXTENT=.108;
 const status=document.getElementById('status');
 const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
@@ -10,9 +10,9 @@ function positive(x){return typeof x==='number' && Number.isFinite(x) && x>0;}
 const normalize=SCALE.normalize;
 function smooth(x){return x*x*(3-2*x);}
 const N=window.MSG_NARRATIVE;
-const arenaBuild=window.MSG_ARENA.buildRows(window.MSG_ARENA_ASSIGNMENTS||[],window.MSG_ARENA_SOURCE||[],window.MSG_PRICE_REPORT||[]);
+const arenaBuild=window.MSG_ARENA.buildRows(window.MSG_ARENA_ASSIGNMENTS||[],window.MSG_ARENA_SOURCE||[],priceReport);
 const comparisonJoin=N.join(games,[...(window.MSG_COMPARISONS||[]),...arenaBuild.rows],anchors);
-const markerJoin=window.MSG_MARKERS.join(games,window.MSG_PRICE_REPORT||[],anchors);let priceMarkers;
+const markerJoin=window.MSG_MARKERS.join(games,priceReport,anchors);let priceMarkers;
 // Synthetic rows exist only behind both explicit development flags.
 const incomeParams=new URLSearchParams(location.search),incomePreview=incomeParams.get('dev')==='1'&&incomeParams.get('comparison')==='median_income';
 if(incomePreview){const i=Math.max(0,Math.min(COUNT-1,(Number(incomeParams.get('game'))||1)-1)),g=games[i],testPrice=Number(incomeParams.get('price'))||1500;

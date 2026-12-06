@@ -112,6 +112,20 @@
     "weeklyIncomePercent": 2640.845588235294
   },
   {
+    "eventDate": "2027-01-29",
+    "opponent": "Atlanta Hawks",
+    "priceType": "low",
+    "section": "222",
+    "ticketPrice": 156.0,
+    "collectionMethod": "full_collection_period",
+    "comparisonType": "minimum_wage",
+    "hourlyWage": 17,
+    "hoursOfWork": 9.176470588235293,
+    "workdays": 1.1470588235294117,
+    "workweeks": 0.22941176470588234,
+    "weeklyIncomePercent": 22.941176470588236
+  },
+  {
     "eventDate": "2027-01-31",
     "opponent": "Los Angeles Lakers",
     "priceType": "high",

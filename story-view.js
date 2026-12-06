@@ -16,14 +16,14 @@ window.MSG_STORY_VIEW=function(){
   if(adapter!==activeAdapter)for(const key of Object.keys(slots))slots[key].innerHTML=templates[key];
   activeAdapter=adapter;row=next;
   {const m=$('ticketMatchup'),o=document.createElement('span');o.textContent=next.opponent;o.style.color=window.MSG_TEAM_COLORS.colorFor(next.opponent);m.replaceChildren(o,' @ New York Knicks');}$('ticketDate').textContent=date.format(new Date(next.eventDate+'T12:00:00Z'));
-  $('ticketSection').textContent='SECTION '+next.section;$('ticketPriceType').textContent=next.priceType.toUpperCase();$('ticketPrice').textContent=money.format(next.ticketPrice);$('ticketCategory').textContent=N.categories[next.priceType];
+  $('ticketSection').textContent='SECTION '+next.section;$('ticketPriceType').textContent=next.priceType.toUpperCase();$('ticketPrice').textContent=money.format(next.ticketPrice);$('ticketCategory').textContent=N.categoryFor(next);
   callout.textContent='SECTION '+next.section;
   
   if(adapter){adapter.prepare(next,slots);return;}
   const l=N.laborAt(next,1);$('takeawayHours').textContent=l.years>=1?l.years.toFixed(2):one.format(l.totalHours);
   $('takeawayHours').nextElementSibling.textContent=l.years>=1?'YEARS OF FULL-TIME WORK':'HOURS OF WORK';
   $('takeawayDays').textContent=l.years>=1?'Working 40 hours a week for 52 weeks a year to afford one ticket':(l.totalHours>80?one.format(l.weeks)+' workweeks at minimum wage for one ticket':one.format(l.days)+' workdays at minimum wage for one ticket');
-  $('takeawayCategory').textContent=N.categories[next.priceType];
+  $('takeawayCategory').textContent=N.categoryFor(next);
   $('workGrid').replaceChildren();blocks=l.fills.map((_,i)=>{const b=document.createElement('div');b.className='work-block';b.style.setProperty('--capacity',l.capacities[i]);$('workGrid').append(b);return b;});
   const hours=l.blockHours;$('workKey').textContent='Each block is '+l.unitsPerBlock+' '+l.unit+(l.unitsPerBlock>1?'s':'')+' of work worth '+money.format(hours*next.hourlyWage);
   

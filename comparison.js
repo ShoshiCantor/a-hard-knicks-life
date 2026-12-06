@@ -54,6 +54,11 @@
   const capacities=Array.from({length:count},(_,i)=>clamp((totalHours-i*blockHours)/blockHours));
   return {earned,hours,totalHours,progress:earnedCents/cents,unit,unitHours,unitsPerBlock,blockHours,fills,capacities,days:totalHours/8,weeks:totalHours/40,years:totalHours/2080,weeklyIncomePercent:row.ticketPrice/(row.hourlyWage*40)*100};
  }
- const api={PHASES,DEFAULT_DURATIONS,categories,join,createTimeline,storyAt,laborAt,ease};
+ // High tickets outside FLOOR/VIP/SUITE seating never claim to be premium.
+ function categoryFor(row){return row.priceType==='high'&&!S.premium(row.section)?'Highest observed asking price':categories[row.priceType];}
+ function correct(corrections,date,name){return (corrections||[]).find(c=>c.from.eventDate===date&&c.from.eventName===name);}
+ function applySchedule(games,corrections){return games.map(g=>{const c=correct(corrections,g.eventDate,g.eventName);return c&&(!c.eventId||c.eventId===g.eventId)?{...g,eventDate:c.to.eventDate,eventName:c.to.eventName,originalEventDate:g.eventDate,originalEventName:g.eventName}:g;});}
+ function applyReport(report,corrections){return (report||[]).map(r=>{const c=correct(corrections,String(r.event_date).slice(0,10),r.event_name);return c?{...r,event_date:c.to.eventDate+String(r.event_date).slice(10),event_name:c.to.eventName,original_event_date:r.event_date,original_event_name:r.event_name}:r;});}
+ const api={PHASES,DEFAULT_DURATIONS,categories,categoryFor,applySchedule,applyReport,join,createTimeline,storyAt,laborAt,ease};
  if(typeof module!=='undefined')module.exports=api;else scope.MSG_NARRATIVE=api;
 })(typeof window!=='undefined'?window:globalThis);

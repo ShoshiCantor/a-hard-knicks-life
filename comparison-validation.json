@@ -1,17 +1,25 @@
 {
-  "comparisons": 40,
-  "wage": 14,
-  "income": 12,
-  "opponentArena": 14,
+  "comparisons": 41,
+  "wage": 15,
+  "income": 13,
+  "opponentArena": 13,
   "opponentArenaWithSuppliedMedians": 13,
-  "arenaDiscrepancies": [
+  "scheduleCorrections": [
     {
-      "date": "2027-01-29",
-      "opponent": "Atlanta Hawks",
-      "issue": "No supplied opposing-arena row; showing the assigned low MSG selection with the arena price unavailable"
+      "eventId": "18499658",
+      "from": {
+        "eventDate": "2026-12-04",
+        "eventName": "TBD at New York Knicks"
+      },
+      "to": {
+        "eventDate": "2026-12-06",
+        "eventName": "Washington Wizards at New York Knicks"
+      },
+      "note": "Confirmed as the same game: the Dec 4 TBD listing is the Dec 6 Washington Wizards game"
     }
   ],
-  "productionCycleSeconds": 1561.5,
+  "arenaDiscrepancies": [],
+  "productionCycleSeconds": 1585.5,
   "reportGames": 41,
   "markerCount": 82,
   "joinErrors": [],
@@ -36,7 +44,7 @@
     "VIP11",
     "VIPE"
   ],
-  "cycleSeconds": 1323.5,
+  "cycleSeconds": 1364.5,
   "scale": [
     {
       "price": 200,
