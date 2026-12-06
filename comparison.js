@@ -19,8 +19,9 @@
    if(!error&&(!categories[r.priceType]||!Number.isFinite(r.ticketPrice)||r.ticketPrice<=0))error='Invalid ticket';
    if(!error&&r.comparisonType==='minimum_wage'&&r.hourlyWage!==17)error='Unexpected wage benchmark';
    if(!error&&r.comparisonType==='median_income'&&(!Number.isFinite(r.annualHouseholdIncome)||r.annualHouseholdIncome<=0))error='Invalid household income benchmark';
+   if(!error&&r.comparisonType==='opponent_arena'&&r.opponentArenaMedianPrice!==null&&!(Number.isFinite(r.opponentArenaMedianPrice)&&r.opponentArenaMedianPrice>0))error='Invalid opponent arena price';
    if(error){errors.push({date:r.eventDate,opponent:r.opponent,error});continue;}
-   const anchor=S.resolve(r.section,anchors);if(!anchor)warnings.push({date:r.eventDate,section:r.section,warning:'Section location unavailable; no highlight or leader line'});
+   const anchor=r.sectionLabel?null:S.resolve(r.section,anchors);if(!anchor&&!r.sectionLabel)warnings.push({date:r.eventDate,section:r.section,warning:'Section location unavailable; no highlight or leader line'});
    byGame.set(m.i,Object.freeze({...r,section:String(r.section),anchor}));
   }
   return {byGame,errors,warnings};

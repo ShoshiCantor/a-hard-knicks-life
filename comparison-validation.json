@@ -1,7 +1,17 @@
 {
-  "comparisons": 26,
+  "comparisons": 40,
   "wage": 14,
   "income": 12,
+  "opponentArena": 14,
+  "opponentArenaWithSuppliedMedians": 13,
+  "arenaDiscrepancies": [
+    {
+      "date": "2027-01-29",
+      "opponent": "Atlanta Hawks",
+      "issue": "No supplied opposing-arena row; showing the assigned low MSG selection with the arena price unavailable"
+    }
+  ],
+  "productionCycleSeconds": 1561.5,
   "reportGames": 41,
   "markerCount": 82,
   "joinErrors": [],
@@ -65,6 +75,7 @@
     "floor normalization and VIP fallback",
     "all report games and selected prices",
     "marker layout across viewports and rotation",
-    "100 loop cycles and phase resets"
+    "100 loop cycles and phase resets",
+    "opponent-arena source parity, assignment matching, ratio/difference/premium arithmetic, missing and mismatched rows, wording for premium/cheaper/equal/extreme"
   ]
 }

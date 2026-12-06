@@ -10,7 +10,8 @@ function positive(x){return typeof x==='number' && Number.isFinite(x) && x>0;}
 const normalize=SCALE.normalize;
 function smooth(x){return x*x*(3-2*x);}
 const N=window.MSG_NARRATIVE;
-const comparisonJoin=N.join(games,window.MSG_COMPARISONS||[],anchors);
+const arenaBuild=window.MSG_ARENA.buildRows(window.MSG_ARENA_ASSIGNMENTS||[],window.MSG_ARENA_SOURCE||[],window.MSG_PRICE_REPORT||[]);
+const comparisonJoin=N.join(games,[...(window.MSG_COMPARISONS||[]),...arenaBuild.rows],anchors);
 const markerJoin=window.MSG_MARKERS.join(games,window.MSG_PRICE_REPORT||[],anchors);let priceMarkers;
 // Synthetic rows exist only behind both explicit development flags.
 const incomeParams=new URLSearchParams(location.search),incomePreview=incomeParams.get('dev')==='1'&&incomeParams.get('comparison')==='median_income';
@@ -107,7 +108,7 @@ function createScene(){
    mesh.instanceMatrix.array.set(matrices);mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;mesh.name=b.tag+' / '+resource.name;mesh.userData.colored=colored;root.add(mesh);
   }instances+=b.count;
  }
- window.MSG_DIAGNOSTICS={instances,sourceMeshes:model.meshes.length,mappedSections:anchors.length,unplaced:mapping.unplacedDatasetSections,range:[MIN,MAX],rotationSeconds:TURN,boundarySeconds:FADE,cycleSeconds:timeline.total,valuesUnmodified:true,comparisonGames:comparisonJoin.byGame.size,comparisonErrors:comparisonJoin.errors,comparisonWarnings:comparisonJoin.warnings,markerErrors:markerJoin.errors,markerGames:markerJoin.byGame.size,priceScale:SCALE.stops};
+ window.MSG_DIAGNOSTICS={arenaDiscrepancies:arenaBuild.discrepancies,comparisonErrors:comparisonJoin.errors,instances,sourceMeshes:model.meshes.length,mappedSections:anchors.length,unplaced:mapping.unplacedDatasetSections,range:[MIN,MAX],rotationSeconds:TURN,boundarySeconds:FADE,cycleSeconds:timeline.total,valuesUnmodified:true,comparisonGames:comparisonJoin.byGame.size,comparisonErrors:comparisonJoin.errors,comparisonWarnings:comparisonJoin.warnings,markerErrors:markerJoin.errors,markerGames:markerJoin.byGame.size,priceScale:SCALE.stops};
  // Bound every transformed mesh, including architecture, before placing text.
  root.updateMatrixWorld(true);
  const box=new T.Box3().setFromObject(root);
