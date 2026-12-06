@@ -5,4 +5,4 @@
 
 #laborRunning{display:grid}#laborRunning span{grid-area:1/1}
 
-@media(max-width:700px){.ticks span:first-child,.ticks span:last-child{transform:translateX(-50%)}.ticks span:nth-last-child(2){transform:translateX(-100%)}}
+@media(max-width:700px){.ticks span:first-child,.ticks span:last-child{transform:translateX(-50%)}}
