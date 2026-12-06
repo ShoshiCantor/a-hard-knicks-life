@@ -20,8 +20,9 @@ canvas{width:84vw;height:76vh}header.projection-header{display:none}
 #controls{bottom:1vh}#status{color:#333}#panel{top:8vh;color:#e7ecf3;z-index:5}
 @media(max-width:700px){canvas,.arena-caption{width:82vw;height:70vh}.legend{left:86vw;top:12vh;height:48vh;gap:6px}.scale{width:12px}.ticks{font-size:12px}.stat-line{left:7vw;top:66vh;width:90vw}.stat-columns{padding-left:0;gap:6vw;font-size:15px}.stat-note{margin-left:0;font-size:10px}}
 .game-counter{position:absolute;left:calc(87vw + 10px);top:90vh;transform:translateX(-50%);font-family:inherit;font-size:clamp(16px,1.8vw,29px);font-weight:750;line-height:1.3;color:#111;pointer-events:none;font-variant-numeric:tabular-nums}@media(max-width:700px){.game-counter{font-size:15px;left:calc(86vw + 6px)}}
-</style><link rel="stylesheet" href="story.css"></head><body class="awake">
+</style><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="shoshi.css"></head><body class="awake">
 <canvas id="view" aria-label="Rotating 3D Madison Square Garden seating heatmap showing median listing prices for one Knicks home game at a time"></canvas>
+<div class="shoshi-matchup" aria-label="Current matchup and event date"><span id="shoshiOpponent"></span><span>@ New York Knicks</span><span id="shoshiDate"></span></div>
 <header class="projection-header">
 <h1 class="plain-title">MADISON SQUARE GARDEN</h1>
 <div class="season">2026–27</div>
@@ -30,7 +31,7 @@ canvas{width:84vw;height:76vh}header.projection-header{display:none}
 <div class="arena-caption" aria-label="Current matchup, date, and game number">
 <svg id="orbitSvg" role="img" aria-labelledby="captionAccessible"><title id="captionAccessible">Current game</title><defs><path id="gameArc" d="M0 0 L1 0"/></defs><text id="orbitText" fill="#111" font-family="Arial Narrow,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="middle"><textPath id="gameCaption" href="#gameArc" startOffset="50%">Loading games…</textPath></text></svg>
 </div>
-<div class="legend" aria-label="Dollar value color scale from 200 to 12000 dollars"><div class="scale" id="scale"></div><div class="ticks" id="ticks"></div></div>
+<div class="legend" aria-label="Dollar value color scale from 200 to 12000 dollars"><div class="shoshi-legend-title">Heat map colored by median ticket price per section</div><div class="scale" id="scale"></div><div class="ticks" id="ticks"></div></div>
 <section class="stat-line" aria-label="Current game section price statistics"><h2>STAT LINE</h2><div class="stat-columns"><div><p>@ MSG</p><p>Min. Price: <span id="statMin">—</span></p><p>Median Price: <span id="statMedian">—</span></p><p>Max Price: <span id="statMax">—</span></p></div><div><p>@ Op Arena Name</p><p>Min. Price: $ —</p><p>Median Price: $ —</p><p>Max Price: $ —</p></div></div></section>
 <div id="gameCounter" class="game-counter" aria-label="Current game">1/41</div>
 <div id="controls"><button id="prev" aria-label="Previous game">←</button><button id="pause">Pause</button><button id="next" aria-label="Next game">→</button><button id="details">Sections</button><button id="full">Full screen</button></div>

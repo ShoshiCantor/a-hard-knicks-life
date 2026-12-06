@@ -33,9 +33,9 @@ const baseCameraPosition=new T.Vector3(.22,-.27,.25),baseTarget=new T.Vector3(0,
 const stops=['#2445a7','#168cc7','#20cbb0','#9cdd58','#f8df48','#f38936','#e3423c','#a81765'];
 const bytes=new Uint8Array(256*4);
 for(let i=0;i<256;i++){const z=i/255*(stops.length-1),j=Math.min(stops.length-2,Math.floor(z)),a=new T.Color(stops[j]),b=new T.Color(stops[j+1]);a.lerp(b,z-j);bytes[i*4]=Math.round(a.r*255);bytes[i*4+1]=Math.round(a.g*255);bytes[i*4+2]=Math.round(a.b*255);bytes[i*4+3]=255;}
-const cssStops=[];const toSRGB=c=>c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055;for(let i=0;i<256;i++)cssStops.push('rgb('+[0,1,2].map(k=>Math.round(toSRGB(bytes[i*4+k]/255)*255)).join(',')+') '+(i/255*100)+'%');document.getElementById('scale').style.background='linear-gradient(0deg,'+cssStops.join(',')+')';
+const cssStops=[];const toSRGB=c=>c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055;for(let i=0;i<256;i++)cssStops.push('rgb('+[0,1,2].map(k=>Math.round(toSRGB(bytes[i*4+k]/255)*255)).join(',')+') '+(i/255*100)+'%');document.getElementById('scale').style.background='linear-gradient(90deg,'+cssStops.join(',')+')';
 const palette=new T.DataTexture(bytes,256,1,T.RGBAFormat);palette.minFilter=palette.magFilter=T.LinearFilter;palette.needsUpdate=true;
-for(const v of [200,500,1000,2000,5000,12000]){const el=document.createElement('span');el.style.bottom=normalize(v)*100+'%';el.textContent=v>=1000?'$'+(v/1000)+'k':'$'+v;document.getElementById('ticks').append(el);}
+for(const v of [200,500,1000,2000,5000,12000]){const el=document.createElement('span');el.style.left=normalize(v)*100+'%';el.textContent=v>=1000?'$'+(v/1000)+'k':'$'+v;document.getElementById('ticks').append(el);}
 // Preserve observed medians. Impute only a visual scalar for absent entries.
 const visualValues=games.map(g=>anchors.map(a=>{
  if(positive(g.sections[a.id]))return normalize(g.sections[a.id]);
@@ -120,7 +120,7 @@ function createScene(){
  resize();window.addEventListener('resize',resize);
 }
 let viewW=1,viewH=1,arenaBounds,counterLayoutKey="";
-function resize(){const small=innerWidth<=700,w=innerWidth*(small?.82:.84),h=innerHeight*(small?.70:.76),aspect=w/h;viewW=w;viewH=h;renderer.setSize(w,h);const half=Math.max(.105,.15/aspect);camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();document.getElementById('orbitSvg').setAttribute('viewBox',`0 0 ${w} ${h}`);}
+function resize(){const small=innerWidth<=700,w=innerWidth,h=innerHeight*.68,aspect=w/h;viewW=w;viewH=h;renderer.setSize(w,h);const half=Math.max(.07,.15/aspect);camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();document.getElementById('orbitSvg').setAttribute('viewBox',`0 0 ${w} ${h}`);}
 function sectionStats(g){const a=Object.values(g.sections).filter(positive).sort((a,b)=>a-b),n=a.length;return n?{min:a[0],median:n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2,max:a[n-1],count:n}:null;}
 function orbitPoints(angle){const out=[],center=Math.atan2(.27,-.22);for(let i=0;i<=80;i++){const t=center+1.22-i/80*2.44-angle;out.push(new T.Vector3(.116*Math.cos(t),.116*Math.sin(t),.052));}return out;}
 // A projected cylinder encloses the geometry at EVERY rotation. Its enclosing
@@ -132,32 +132,10 @@ function captionEnvelope(bounds,camera,w,h,font){
  const center=new T.Vector3(0,0,(bounds.zMin+bounds.zMax)/2).project(camera);
  return {cx:(center.x+1)*w/2,cy:(1-center.y)*h/2,rx:a*Math.sqrt(1+d/b)+font*1.6+12,ry:b+d+font*1.6+12};
 }
-function updateOrbit(s){
- camera.updateMatrixWorld();const font=Math.max(10,Math.min(28,viewW*.02));
- const e=captionEnvelope(arenaBounds,camera,viewW,viewH,font);
- // Preserve the original circular orbit in plan. Gently lower its near half
- // in world space, giving the bottom a natural, continuous extra clearance.
- const pts=orbitPoints(s.angle).map(p=>{
-  const az=Math.atan2(camera.position.y,camera.position.x);
-  const front=Math.max(0,Math.cos(Math.atan2(p.y,p.x)-az));
-  p.z-=.024*front*front;
-  p.project(camera);
-  return [(p.x+1)*viewW/2,(1-p.y)*viewH/2];
- });
- document.getElementById('gameArc').setAttribute('d',pts.map((p,i)=>(i?'L':'M')+p.map(n=>n.toFixed(2)).join(' ')).join(' '));
- let length=0;for(let i=1;i<pts.length;i++)length+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
- document.getElementById('orbitText').setAttribute('font-size',Math.min(font,length/(document.getElementById('gameCaption').textContent.length*.65)));
- const statTop=Math.min(e.cy+e.ry+font*.5+12,innerHeight-document.querySelector('.stat-line').offsetHeight-22);
- document.querySelector('.stat-line').style.top=statTop+'px';
- const layoutKey=[viewW,viewH,statTop].join(':');
- if(counterLayoutKey!==layoutKey){
-  counterLayoutKey=layoutKey;
-  const row=document.getElementById('statMax').parentElement;
-  document.getElementById('gameCounter').style.top=row.getBoundingClientRect().top+'px';
- }
-}
+function updateOrbit(s){}
 function updateLabels(s){
  if(shown!==s.game){shown=s.game;const g=games[s.game];document.getElementById('gameCounter').textContent=(s.game+1)+'/'+COUNT;document.getElementById('matchup').textContent=g.eventName;document.getElementById('gameNumber').textContent='GAME '+String(s.game+1).padStart(2,'0')+' / '+COUNT;
+ document.getElementById('shoshiOpponent').textContent=g.eventName.replace(/^NBA Cup:\s*/i,'').replace(/ at New York Knicks$/i,'');document.getElementById('shoshiDate').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(g.eventDate+'T12:00:00Z'));
  const time=document.getElementById('gameDate');time.dateTime=g.eventDate;time.textContent=dateFmt.format(new Date(g.eventDate+'T12:00:00Z'));const caption=g.eventName.replace(' at ',' @ ')+'  |  '+time.textContent;const stats=sectionStats(g);for(const [id,key] of [['statMin','min'],['statMedian','median'],['statMax','max']])document.getElementById(id).textContent=stats?fmt.format(stats[key]):'—';document.getElementById('gameCaption').textContent=caption;document.getElementById('captionAccessible').textContent=caption;document.getElementById('gameSelect').value=String(s.game);const preview=document.getElementById('previewGame');if(preview){preview.value=String(s.game);devScrub.max=timeline.lengths[s.game];}updateTable();}
  document.getElementById('phase').textContent=s.transition?'TRANSITIONING TO GAME '+String(s.next+1).padStart(2,'0'):'';
  document.body.dataset.game=String(s.game+1);document.body.dataset.phase=s.transition?'transition':'rotation';
@@ -187,7 +165,7 @@ function updateNarrative(s){
   const target=baseTarget.clone().lerp(world,story.focus*.82),offset=target.clone().sub(baseTarget);
   camera.position.add(offset);camera.lookAt(target);camera.zoom=1+story.focus*.75;camera.updateProjectionMatrix();camera.updateMatrixWorld();
   uniforms.focusMask.value=maskFor(row.section);uniforms.focusStrength.value=story.focus;sectionMarker.visible=story.index===1||story.index===2;sectionMarker.position.copy(world);sectionMarker.quaternion.copy(camera.quaternion);sectionMarker.material.opacity=story.focus*(1-story.ticket);
-  const screen=world.project(camera);handler.render(row,story,{x:(screen.x+1)*viewW/2,y:(1-screen.y)*viewH/2});
+  const screen=world.project(camera);handler.render(row,story,{x:(screen.x+1)*viewW/2,y:innerHeight*.17+(1-screen.y)*viewH/2});
  }else{if(storyView)storyView.reset();camera.updateProjectionMatrix();camera.updateMatrixWorld();}
  // A future lighting bridge can subscribe to the same game/blend/section state.
  window.MSG_EXHIBITION_STATE={game:s.game,eventDate:games[s.game].eventDate,nextGame:s.next,angle:s.angle,blend:s.blend,comparisonType:active?row.comparisonType:null,section:active?row.section:null,phase:story?story.phase:'arena',focus:story?story.focus:0};
