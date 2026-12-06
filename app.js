@@ -120,7 +120,7 @@ function createScene(){
  resize();window.addEventListener('resize',resize);
 }
 let viewW=1,viewH=1,arenaBounds,counterLayoutKey="";
-function resize(){const small=innerWidth<=700,w=innerWidth,h=innerHeight*.68,aspect=w/h;viewW=w;viewH=h;renderer.setSize(w,h);const half=Math.max(.07,.15/aspect);camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();document.getElementById('orbitSvg').setAttribute('viewBox',`0 0 ${w} ${h}`);}
+function resize(){const small=innerWidth<=700,w=innerWidth,h=innerHeight,aspect=w/h;viewW=w;viewH=h;renderer.setSize(w,h);const half=Math.max(.07/.68,.15/aspect);camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();document.getElementById('orbitSvg').setAttribute('viewBox',`0 0 ${w} ${h}`);}
 function sectionStats(g){const a=Object.values(g.sections).filter(positive).sort((a,b)=>a-b),n=a.length;return n?{min:a[0],median:n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2,max:a[n-1],count:n}:null;}
 function orbitPoints(angle){const out=[],center=Math.atan2(.27,-.22);for(let i=0;i<=80;i++){const t=center+1.22-i/80*2.44-angle;out.push(new T.Vector3(.116*Math.cos(t),.116*Math.sin(t),.052));}return out;}
 // A projected cylinder encloses the geometry at EVERY rotation. Its enclosing
@@ -165,7 +165,7 @@ function updateNarrative(s){
   const target=baseTarget.clone().lerp(world,story.focus*.82),offset=target.clone().sub(baseTarget);
   camera.position.add(offset);camera.lookAt(target);camera.zoom=1+story.focus*.75;camera.updateProjectionMatrix();camera.updateMatrixWorld();
   uniforms.focusMask.value=maskFor(row.section);uniforms.focusStrength.value=story.focus;sectionMarker.visible=story.index===1||story.index===2;sectionMarker.position.copy(world);sectionMarker.quaternion.copy(camera.quaternion);sectionMarker.material.opacity=story.focus*(1-story.ticket);
-  const screen=world.project(camera);handler.render(row,story,{x:(screen.x+1)*viewW/2,y:innerHeight*.17+(1-screen.y)*viewH/2});
+  const screen=world.project(camera);handler.render(row,story,{x:(screen.x+1)*viewW/2,y:(1-screen.y)*viewH/2});
  }else{if(storyView)storyView.reset();camera.updateProjectionMatrix();camera.updateMatrixWorld();}
  // A future lighting bridge can subscribe to the same game/blend/section state.
  window.MSG_EXHIBITION_STATE={game:s.game,eventDate:games[s.game].eventDate,nextGame:s.next,angle:s.angle,blend:s.blend,comparisonType:active?row.comparisonType:null,section:active?row.section:null,phase:story?story.phase:'arena',focus:story?story.focus:0};
