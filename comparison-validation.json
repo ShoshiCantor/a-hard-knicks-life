@@ -31,37 +31,37 @@
     {
       "price": 200,
       "at": 0,
-      "color": "#17458f"
+      "color": "#2445a7"
     },
     {
       "price": 250,
       "at": 0.12,
-      "color": "#006bb6"
+      "color": "#1984c2"
     },
     {
       "price": 500,
       "at": 0.38,
-      "color": "#419ac4"
+      "color": "#82d77f"
     },
     {
       "price": 1000,
       "at": 0.62,
-      "color": "#f0c88a"
+      "color": "#f6c743"
     },
     {
       "price": 2000,
       "at": 0.8,
-      "color": "#f58426"
+      "color": "#ea663a"
     },
     {
       "price": 5000,
       "at": 0.94,
-      "color": "#d65314"
+      "color": "#c42e57"
     },
     {
       "price": 12000,
       "at": 1,
-      "color": "#9e330d"
+      "color": "#a81765"
     }
   ],
   "checks": [

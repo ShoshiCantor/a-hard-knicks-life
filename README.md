@@ -10,19 +10,21 @@ The supplied `knicks_minimum_wage-2.json` and `knicks_median_income-2.json` repl
 
 ## Heatmap and physical lighting
 
+The original multicolor palette is restored: blue, cyan, teal, green, yellow, orange, red and magenta. Price thresholds and normalization remain fixed. Colors interpolate through the eight original palette anchors; the table below records the resulting colors at each price threshold.
+
 The original heatmap contains 3,084 supplied per-game section medians, range $214–$11,653.84. Quartiles: $390.21 / $516.87 / $882.42; 90th percentile $1,381.12; 95th $2,023.75; 99th $4,222.29. The upstream raw listings, weighting, deduplication and collection dates are not included, so those upstream choices cannot be independently reconstructed. No reaggregation is performed. `data.js`, geometry and section mapping are unchanged. Missing section values are still blended visually from neighboring mapped sections, without adding observed values.
 
 `price-scale.js` is the single global piecewise-log scale for the texture, legend and physical-model reuse:
 
 | Price | Normalized position | sRGB color |
 | --- | --- | --- |
-| $200 | 0 | #17458f |
-| $250 | 0.12 | #006bb6 |
-| $500 | 0.38 | #419ac4 |
-| $1,000 | 0.62 | #f0c88a |
-| $2,000 | 0.80 | #f58426 |
-| $5,000 | 0.94 | #d65314 |
-| $12,000 | 1 | #9e330d |
+| $200 | 0 | #2445a7 |
+| $250 | 0.12 | #1984c2 |
+| $500 | 0.38 | #82d77f |
+| $1,000 | 0.62 | #f6c743 |
+| $2,000 | 0.80 | #ea663a |
+| $5,000 | 0.94 | #c42e57 |
+| $12,000 | 1 | #a81765 |
 
 Below/above endpoints clamp to endpoint colors. Interpolation uses log price within each interval and linear-light RGB between color stops. This gives the central observed distribution more visual space while retaining the median-data upper tail. The $331,810.98 individual listing does not set this scale. Both stop positions and colors are constant across games. `MSG_PRICE_SCALE.colorForPrice(price)` returns sRGB bytes; `normalize(price)` and `colorAt(normalizedValue)` support spatially blended values. Physical LED gamma, brightness and material calibration still require hardware testing. Existing `MSG_LIGHTING.update(state)` and the single render clock remain intact; state now includes `priceScaleVersion` and `sectionMapped`.
 
