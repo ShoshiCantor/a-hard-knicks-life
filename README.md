@@ -14,19 +14,18 @@ The original multicolor palette is restored: blue, cyan, teal, green, yellow, or
 
 The original heatmap contains 3,084 supplied per-game section medians, range $214–$11,653.84. Quartiles: $390.21 / $516.87 / $882.42; 90th percentile $1,381.12; 95th $2,023.75; 99th $4,222.29. The upstream raw listings, weighting, deduplication and collection dates are not included, so those upstream choices cannot be independently reconstructed. No reaggregation is performed. `data.js`, geometry and section mapping are unchanged. Missing section values are still blended visually from neighboring mapped sections, without adding observed values.
 
-`price-scale.js` is the single global piecewise-log scale for the texture, legend and physical-model reuse:
+`price-scale.js` is the single global log scale for the texture, legend and physical-model reuse. Each price sits at log(price / $200) / log(60), so equal ratios get equal bar width:
 
 | Price | Normalized position | sRGB color |
 | --- | --- | --- |
 | $200 | 0 | #2445a7 |
-| $250 | 0.12 | #1984c2 |
-| $500 | 0.38 | #82d77f |
-| $1,000 | 0.62 | #f6c743 |
-| $2,000 | 0.80 | #ea663a |
-| $5,000 | 0.94 | #c42e57 |
+| $500 | 0.224 | #1cb3ba |
+| $1,000 | 0.393 | #8ad976 |
+| $2,000 | 0.562 | #f3df49 |
+| $5,000 | 0.786 | #eb6d39 |
 | $12,000 | 1 | #a81765 |
 
-Below/above endpoints clamp to endpoint colors. Interpolation uses log price within each interval and linear-light RGB between color stops. This gives the central observed distribution more visual space while retaining the median-data upper tail. The $331,810.98 individual listing does not set this scale. Both stop positions and colors are constant across games. `MSG_PRICE_SCALE.colorForPrice(price)` returns sRGB bytes; `normalize(price)` and `colorAt(normalizedValue)` support spatially blended values. Physical LED gamma, brightness and material calibration still require hardware testing. Existing `MSG_LIGHTING.update(state)` and the single render clock remain intact; state now includes `priceScaleVersion` and `sectionMapped`.
+Below/above endpoints clamp to endpoint colors. Interpolation uses log price within each interval and linear-light RGB between color stops. The legend labels ($200, $500, $1k, $2k, $5k, $12k) sit at these positions. The $331,810.98 individual listing does not set this scale. Both stop positions and colors are constant across games. `MSG_PRICE_SCALE.colorForPrice(price)` returns sRGB bytes; `normalize(price)` and `colorAt(normalizedValue)` support spatially blended values. Physical LED gamma, brightness and material calibration still require hardware testing. Existing `MSG_LIGHTING.update(state)` and the single render clock remain intact; state now includes `priceScaleVersion` and `sectionMapped`.
 
 ## Annotations and mapping limits
 

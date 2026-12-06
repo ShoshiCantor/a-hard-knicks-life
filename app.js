@@ -35,7 +35,7 @@ const bytes=new Uint8Array(256*4),cssStops=[];
 for(let i=0;i<256;i++){const rgb=SCALE.colorAt(i/255);for(let k=0;k<3;k++)bytes[i*4+k]=Math.round(SCALE.linear(rgb[k])*255);bytes[i*4+3]=255;cssStops.push('rgb('+rgb.join(',')+') '+(i/255*100)+'%');}
 document.getElementById('scale').style.background='linear-gradient(90deg,'+cssStops.join(',')+')';
 const palette=new T.DataTexture(bytes,256,1,T.RGBAFormat);palette.minFilter=palette.magFilter=T.LinearFilter;palette.needsUpdate=true;
-for(const v of [200,300,600,1000,2000,12000]){const el=document.createElement('span');el.style.left=normalize(v)*100+'%';el.textContent=v>=1000?'$'+(v/1000)+'k':'$'+v;document.getElementById('ticks').append(el);}
+for(const v of [200,500,1000,2000,5000,12000]){const el=document.createElement('span');el.style.left=normalize(v)*100+'%';el.textContent=v>=1000?'$'+(v/1000)+'k':'$'+v;document.getElementById('ticks').append(el);}
 // Preserve observed medians. Impute only a visual scalar for absent entries.
 const visualValues=games.map(g=>anchors.map(a=>{
  if(positive(g.sections[a.id]))return normalize(g.sections[a.id]);
