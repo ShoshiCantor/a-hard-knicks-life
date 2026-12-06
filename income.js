@@ -16,8 +16,7 @@
   slots.copy.innerHTML='<div class="story-kicker">ILLUSTRATIVE PRICE FOR DEVELOPMENT PREVIEW</div><h2 class="story-question income-question">What does this ticket cost a typical New York household?</h2><div class="income-benchmark"></div><div class="income-visual"><div class="income-months"></div><div class="income-year"><i></i></div><div class="income-annual"></div><div class="income-running"></div><div class="income-key"></div></div>';
   slots.copy.querySelector('.story-kicker').textContent=row.illustrative?'ILLUSTRATIVE PRICE FOR DEVELOPMENT PREVIEW':'IT’S A HARD KNICKS LIFE!';
   slots.takeaway.innerHTML='<div class="takeaway-hours income-percent"></div><div class="takeaway-days"></div><div class="takeaway-category income-category"></div>';
-  slots.footer.textContent=(config.provisional?'Provisional ':'')+config.referenceYear+' benchmark: '+config.source+'. Household income, not individual earnings. Gross income before taxes, housing, food, transportation and other living expenses.';
-  slots.footer.textContent='Provisional NYC median household income of $83,778 a year, gross income before taxes and living expenses, compared with asking prices observed over the full collection period';
+  slots.footer.textContent='';
   const box=slots.copy.querySelector('.income-months');marks=rowData.consumed.map(()=>{const mark=document.createElement('div');mark.className='income-month';mark.innerHTML='<i></i><b></b>';box.append(mark);return mark;});
   // Illustrative prices never claim to be observed tickets.
   if(row.illustrative){document.getElementById('ticketPriceType').textContent='TEST PRICE';document.getElementById('ticketCategory').textContent='Illustrative ticket price, not an observed listing';}
