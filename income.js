@@ -22,15 +22,15 @@
  const adapter={prepare(row,slots){
   rowData=calculate(row.ticketPrice,1,row.annualHouseholdIncome||config.annualIncome);
   model=stacks(row.ticketPrice,rowData.monthly,Math.min(.43*innerWidth,850),.46*innerHeight);
-  const value=Math.round(model.value/100)*100;
-  slots.copy.innerHTML=symbol+'<div class="story-kicker"></div><div class="income-intro"><h2 class="story-question income-question">How big of a financial burden is buying a single ticket?</h2><div class="wage-benchmark"></div></div><div class="income-visual"><div class="income-stacks" role="img"></div><div class="income-legend"><span><i class="sw blue"></i>'+(model.blue===7?'7 stacks = one month of median household income':'One month of median household income')+'</span><span class="legend-extra"><i class="sw orange"></i>Beyond one month</span><span>1 stack ≈ '+money(value).replace('.00','')+'</span></div></div>';
+  const value=Math.round(model.value/100)*100,within=row.ticketPrice<=model.blue*model.value;
+  slots.copy.innerHTML=symbol+'<div class="story-kicker"></div><div class="income-intro"><h2 class="story-question income-question">How big of a financial burden is buying a single ticket?</h2><div class="wage-benchmark"></div></div><div class="income-visual"><div class="income-stacks" role="img"></div><div class="income-legend"><span><i class="sw blue"></i>'+(model.blue===7?'7 stacks = one month of median household income':'One month of median household income')+'</span><span class="legend-extra"><i class="sw orange"></i></span><span>1 stack ≈ '+money(value).replace('.00','')+'</span></div></div>';
   slots.copy.querySelector('.story-kicker').textContent=row.illustrative?'ILLUSTRATIVE PRICE FOR DEVELOPMENT PREVIEW':'IT’S A HARD KNICKS LIFE!';
   slots.copy.querySelector('.wage-benchmark').textContent='NYC MEDIAN HOUSEHOLD INCOME: '+money(rowData.annual).replace('.00','')+'/YEAR';
   const grid=slots.copy.querySelector('.income-stacks');grid.style.setProperty('--cols',model.cols);
   grid.setAttribute('aria-label',money(row.ticketPrice)+' shown as '+num(row.ticketPrice/model.value)+' stacks of about '+money(value).replace('.00',''));
-  model.fills.forEach((f,i)=>{const cell=document.createElement('div');cell.className='income-stack';const color=i<model.blue?'blue':'orange';
-   cell.innerHTML='<svg class="stk-ghost"><use href="#incomeStack"/></svg>'+(f>0?'<svg class="stk-fill '+color+'" style="--f:'+f+'"><use href="#incomeStack"/></svg>':'');grid.append(cell);});
-  slots.copy.querySelector('.legend-extra').style.display=model.total>model.blue?'':'none';
+  model.fills.forEach((f,i)=>{const cell=document.createElement('div');cell.className='income-stack';const color=within||i>=model.blue?'orange':'blue';
+   cell.innerHTML='<svg class="stk-ghost'+(within?' blue':'')+'"><use href="#incomeStack"/></svg>'+(f>0?'<svg class="stk-fill '+color+'" style="--f:'+f+'"><use href="#incomeStack"/></svg>':'');grid.append(cell);});
+  slots.copy.querySelector('.legend-extra').append(within?'Spent on this ticket':'Beyond one month');
   slots.takeaway.innerHTML='<div class="takeaway-hours income-percent"></div><div class="takeaway-days"></div>';
   slots.footer.textContent='';
   // Illustrative prices never claim to be observed tickets.
