@@ -8,10 +8,10 @@
   const unitsPerMark=Math.max(1,Math.ceil(Math.max(1,units)/12)),count=Math.ceil(Math.max(1,units)/unitsPerMark);
   return {annual,monthly,years,multiYear,unitIncome,spent,remaining:Math.max(0,monthly-spent),months,monthlyPercent:months*100,annualPercent:price/annual*100,annualMode,unitsPerMark,consumed:Array.from({length:count},(_,i)=>Math.max(0,Math.min(1,(spent/unitIncome-i*unitsPerMark)/unitsPerMark)))};
  }
- // One stack is one seventh of a month's income (about $1,000), so seven blue stacks equal one month.
+ // One stack is $1,000, so seven blue stacks (about $7,000) stand for one month of income ($6,981.50).
  // Beyond 400 stacks each stack grows so the grid always fits; columns are sized to the window.
  function stacks(price,monthly,boxW=800,boxH=480){
-  const base=monthly/7,k=Math.max(1,Math.ceil(price/base/400)),value=base*k,blue=Math.max(1,Math.round(7/k)),total=Math.max(blue,Math.ceil(price/value-1e-9));
+  const base=1000,k=Math.max(1,Math.ceil(price/base/400)),value=base*k,blue=Math.max(1,Math.round(7/k)),total=Math.max(blue,Math.ceil(price/value-1e-9));
   const fills=Array.from({length:total},(_,i)=>Math.max(0,Math.min(1,price/value-i)));
   return {value,blue,total,fills,cols:Math.max(7,Math.ceil(Math.sqrt(total*.7*boxW/boxH)))};
  }
