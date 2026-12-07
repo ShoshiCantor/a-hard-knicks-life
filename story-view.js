@@ -23,9 +23,12 @@ window.MSG_STORY_VIEW=function(){
   const l=N.laborAt(next,1);$('takeawayHours').textContent=l.years>=1?l.years.toFixed(2):one.format(l.totalHours);
   $('takeawayHours').nextElementSibling.textContent=l.years>=1?'YEARS OF FULL-TIME WORK':'HOURS OF WORK';
   $('takeawayDays').textContent=l.years>=1?'Working 40 hours a week for 52 weeks a year to afford one ticket':(l.totalHours>80?one.format(l.weeks)+' workweeks at minimum wage for one ticket':one.format(l.days)+' workdays at minimum wage for one ticket');
-  $('takeawayCategory').textContent=N.categoryFor(next);
-  $('workGrid').replaceChildren();blocks=l.fills.map((_,i)=>{const b=document.createElement('div');b.className='work-block';b.style.setProperty('--capacity',l.capacities[i]);$('workGrid').append(b);return b;});
-  const hours=l.blockHours;$('workKey').textContent='Each block is '+l.unitsPerBlock+' '+l.unit+(l.unitsPerBlock>1?'s':'')+' of work worth '+money.format(hours*next.hourlyWage);
+  $('takeawayCategory').textContent='';
+  // One block is always one 8-hour workday; the grid is sized so every block fits in the window.
+  const days=l.totalHours/8,count=Math.max(1,Math.ceil(days-1e-9)),W=Math.min(.43*innerWidth,count>30?850:580),H=.3*innerHeight,cols=Math.max(5,Math.ceil(Math.sqrt(count*.625*W/H))),gap=count>30?3:8,cell=(W-gap*(cols-1))/cols,grid=$('workGrid');
+  grid.replaceChildren();grid.style.setProperty('--cols',cols);grid.style.setProperty('--gap',gap+'px');grid.style.maxWidth=W+'px';grid.style.setProperty('--bh',Math.max(6,Math.min(cell*.62,innerHeight*.037))+'px');
+  blocks=Array.from({length:count},(_,i)=>{const b=document.createElement('div');b.className='work-block';b.style.setProperty('--capacity',Math.max(0,Math.min(1,days-i)));grid.append(b);return b;});
+  $('workKey').textContent='1 block = one 8-hour workday';
   
  }
  function reset(){if(activeAdapter&&activeAdapter.reset)activeAdapter.reset();row=null;root.hidden=true;callout.hidden=true;document.body.classList.remove('story-active');document.body.style.setProperty('--arena-ui',1);}
@@ -47,7 +50,7 @@ window.MSG_STORY_VIEW=function(){
   $('takeaway').style.opacity=final?(s.index===5?N.ease(Math.min(1,s.progress*3)):1-s.exit):0;
   $('storyFooter').style.opacity=comparing?1-s.exit:0;
   const l=N.laborAt(next,s.labor);$('earnings').textContent=money.format(l.earned);const large=l.years>=1?(l.hours/2080).toFixed(2)+' years of full-time work':l.weeks>2?one.format(l.hours/40)+' workweeks':null,scaleBlend=large?N.ease((s.labor-.12)/.16):0; $('laborRunning').innerHTML='<span style="opacity:'+(1-scaleBlend)+'">'+one.format(l.hours)+' hours worked</span><span style="opacity:'+scaleBlend+'">'+(large||'')+'</span>';
-  blocks.forEach((b,i)=>b.style.setProperty('--filled',l.fills[i]));$('laborProgressFill').style.transform=`scaleX(${l.progress})`;$('laborProgress').setAttribute('aria-valuenow',(l.progress*100).toFixed(1));
+  blocks.forEach((b,i)=>b.style.setProperty('--filled',Math.max(0,Math.min(1,l.hours/8-i))));$('laborProgressFill').style.transform=`scaleX(${l.progress})`;$('laborProgress').setAttribute('aria-valuenow',(l.progress*100).toFixed(1));
   root.dataset.phase=s.phase;
  }
  return {render,reset};
