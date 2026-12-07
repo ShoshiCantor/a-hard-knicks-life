@@ -2,7 +2,7 @@
 // Pure, clock-driven comparison model. No timers and no mutations to price data.
 (function(scope){
  const PHASES=['establish','focus','ticket','question','labor','takeaway','return'];
- const DEFAULT_DURATIONS=[6,3,5,4,7,6,3];
+ const DEFAULT_DURATIONS=[6,3,5,5,7,6,3];
  const S=typeof module!=='undefined'?require('./sections.js'):scope.MSG_SECTIONS;
  const categories={low:'Lowest observed asking price',median:'Representative section median',high:'Highest observed premium asking price'};
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);};
