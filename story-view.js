@@ -16,7 +16,7 @@ window.MSG_STORY_VIEW=function(){
   if(adapter!==activeAdapter)for(const key of Object.keys(slots))slots[key].innerHTML=templates[key];
   activeAdapter=adapter;row=next;
   {const m=$('ticketMatchup'),o=document.createElement('span');o.textContent=next.opponent;o.style.color=window.MSG_TEAM_COLORS.colorFor(next.opponent);m.replaceChildren(o,' @ New York Knicks');}$('ticketDate').textContent=date.format(new Date(next.eventDate+'T12:00:00Z'));
-  $('ticketSection').textContent='SECTION '+next.section;$('ticketPriceType').textContent=next.priceType.toUpperCase();$('ticketPrice').textContent=money.format(next.ticketPrice);$('ticketCategory').textContent=N.categoryFor(next);
+  $('ticketSection').textContent='SECTION '+next.section;$('ticketPriceType').textContent='';$('ticketPrice').textContent=money.format(next.ticketPrice);$('ticketCategory').textContent='Single ticket price for this section';
   callout.textContent='SECTION '+next.section;
   
   if(adapter){adapter.prepare(next,slots);return;}
