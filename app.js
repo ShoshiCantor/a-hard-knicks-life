@@ -170,7 +170,11 @@ function updateNarrative(s){
  }else{if(storyView)storyView.reset();camera.updateProjectionMatrix();camera.updateMatrixWorld();}
  // A future lighting bridge can subscribe to the same game/blend/section state.
  window.MSG_EXHIBITION_STATE={game:s.game,eventDate:games[s.game].eventDate,nextGame:s.next,angle:s.angle,blend:s.blend,comparisonType:active?row.comparisonType:null,section:active?row.section:null,phase:story?story.phase:'arena',focus:row?.anchor&&story?story.focus:0,sectionMapped:!!row?.anchor,priceScaleVersion:SCALE.version};
- const presence=s.transition?0:story?(story.index===0?N.ease((s.within-.6)/1.2):story.index===1?1-N.ease(story.progress*3):story.index===6?N.ease((story.exit-.65)/.35):0):N.ease((s.within-.6)/1.2);
+ // High/low labels hold for the whole heatmap frame on every game, however short its
+ // establish phase is, and leave together with the matchup header as focus begins.
+ // Arena-comparison games keep them until the ticket arrives and never bring them back.
+ const enter=N.ease(s.within/.5),arenaStory=active&&row.comparisonType==='opponent_arena';
+ const presence=s.transition?0:!story?enter:arenaStory?(story.index<=1?enter:story.index===2?enter*(1-story.ticket):0):(story.index===0?enter:story.index===1?enter*(1-story.focus):story.index===6?N.ease((story.exit-.65)/.35):0);
  priceMarkers.render(markerJoin.byGame.get(s.game),presence,r=>{const local=targetFor(r);if(!local)return null;const v=local.clone().applyAxisAngle(new T.Vector3(0,0,1),-s.angle).project(camera);return {x:(v.x+1)*viewW/2,y:(1-v.y)*viewH/2};});
  if(window.MSG_LIGHTING&&typeof window.MSG_LIGHTING.update==='function')window.MSG_LIGHTING.update(window.MSG_EXHIBITION_STATE);
 }

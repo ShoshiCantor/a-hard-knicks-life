@@ -27,7 +27,7 @@
   if(a.y===b.y)return mo[a.m]+' '+a.day+' & '+mo[b.m]+' '+b.day+', '+a.y;
   return mo[a.m]+' '+a.day+', '+a.y+' & '+mo[b.m]+' '+b.day+', '+b.y;
  }
- const config={durations:[3,3,5,5,7,8,3],source:'Resale asking prices',methodology:'Medians of resale asking prices across each whole arena rather than completed sales, taken from different games with seats not matched',teams,...(scope.MSG_ARENA_CONFIG||{})};
+ const config={durations:[3,3,5,7,7,8,3],source:'Resale asking prices',methodology:'Medians of resale asking prices across each whole arena rather than completed sales, taken from different games with seats not matched',teams,...(scope.MSG_ARENA_CONFIG||{})};
  const scenarios={slight:{label:'Slight premium',ticketPrice:275,opponentArenaMedianPrice:250},multiple:{label:'3.6× the price',ticketPrice:900,opponentArenaMedianPrice:250},extreme:{label:'Large premium',ticketPrice:40000,opponentArenaMedianPrice:250},cheaper:{label:'MSG costs less',ticketPrice:150,opponentArenaMedianPrice:250},equal:{label:'Equal prices',ticketPrice:250,opponentArenaMedianPrice:250},missing:{label:'Missing comparison',ticketPrice:900,opponentArenaMedianPrice:null}};
  const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0,norm=s=>String(s||'').trim().toLowerCase();
  function calculate(msg,other){if(!positive(msg)||!positive(other))return {valid:false};const ratio=msg/other,difference=msg-other,premium=difference/other*100,max=Math.max(msg,other);if(![ratio,difference,premium].every(Number.isFinite))return {valid:false};return {valid:true,ratio,difference,premium,msgFraction:msg/max,otherFraction:other/max,direction:difference>0?'more':difference<0?'less':'equal'};}
@@ -67,7 +67,7 @@
   return {result,ratio:shown,headline:'the price for one night at the Garden',detail:diff+' more than the '+arena+' median, a '+pct+' premium'};
  }
  // How many times the pricier ticket costs the cheaper one, from unrounded medians. One decimal.
- const moreText=(a,b)=>(Math.max(a,b)/Math.min(a,b)).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'×';
+ const moreText=(a,b)=>(Math.max(a,b)/Math.min(a,b)).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'x';
  const api={awayDatesText,config,scenarios,calculate,buildRows,describe,ratioText,moreText};if(typeof module!=='undefined'){module.exports=api;return;}scope.MSG_ARENA=api;
  const ease=x=>scope.MSG_NARRATIVE.ease(x);
  let view=null;
@@ -100,7 +100,7 @@
   const c=x=>Math.max(0,Math.min(1,x));
   // Phase 3 is the question alone. Phase 4: the opposing ticket slides in, then both bars fill. Phase 5: the label.
   const enter=s.index<4?0:s.index===4?ease(c(s.progress/.3)):1,exit=1-s.exit,show=s.index<4?0:s.index===4?ease(c((s.progress-.2)/.2)):exit,bar=s.index<4?0:s.index===4?ease(c((s.progress-.3)/.7)):1,label=s.index<5?0:s.index===5?ease(c(s.progress*2.5)):1;
-  slots.copy.style.opacity=s.index>=3?exit:0;slots.copy.querySelector('.arena-intro').style.opacity=s.index===3?ease(c(s.progress*5))*(1-ease(c((s.progress-.85)/.15))):0;
+  slots.copy.style.opacity=s.index>=3?exit:0;slots.copy.querySelector('.arena-intro').style.opacity=s.index===3?ease(c(s.progress*10))*(1-ease(c((s.progress-.9)/.1))):0;
   const ticket=slots.copy.querySelector('.opponent-ticket');ticket.style.opacity=enter;ticket.style.transform='translateX('+((1-enter)*15)+'vw) rotate('+((1-enter)*5)+'deg)';
   slots.takeaway.style.opacity=show;slots.footer.style.opacity=s.index>=3?exit:0;
   const r=view.result;view.rows[0].style.transform='scaleX('+(r.valid?r.msgFraction*bar:0)+')';view.rows[1].style.transform='scaleX('+(r.valid?r.otherFraction*bar:0)+')';
