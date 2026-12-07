@@ -2,21 +2,32 @@
 (function(scope){
  // Team primaries are approximate brand colors chosen to stay distinct from Knicks blue.
  const teams={
-  'Orlando Magic':{city:'Orlando',arena:'Kia Center',primary:'#111111'},
-  'Chicago Bulls':{city:'Chicago',arena:'United Center',primary:'#CE1141'},
-  'Portland Trail Blazers':{city:'Portland',arena:'Moda Center',primary:'#E03A3E'},
-  'Atlanta Hawks':{city:'Atlanta',arena:'State Farm Arena',primary:'#E03A3E'},
-  'Utah Jazz':{city:'Salt Lake City',arena:'Delta Center',primary:'#4B2D83'},
-  'Denver Nuggets':{city:'Denver',arena:'Ball Arena',primary:'#0E2240'},
-  'Dallas Mavericks':{city:'Dallas',arena:'American Airlines Center',primary:'#002B5E'},
-  'Toronto Raptors':{city:'Toronto',arena:'Scotiabank Arena',primary:'#CE1141'},
-  'Philadelphia 76ers':{city:'Philadelphia',arena:'Xfinity Mobile Arena',primary:'#ED174C'},
-  'Sacramento Kings':{city:'Sacramento',arena:'Golden 1 Center',primary:'#5A2D81'},
-  'New Orleans Pelicans':{city:'New Orleans',arena:'Smoothie King Center',primary:'#C8102E'},
-  'Boston Celtics':{city:'Boston',arena:'TD Garden',primary:'#007A33'},
-  'Indiana Pacers':{city:'Indianapolis',arena:'Gainbridge Fieldhouse',primary:'#002D62'}
+  'Orlando Magic':{awayDates:['2027-03-28', '2027-03-30'],city:'Orlando',arena:'Kia Center',primary:'#111111'},
+  'Chicago Bulls':{awayDates:['2026-10-28', '2026-12-01'],city:'Chicago',arena:'United Center',primary:'#CE1141'},
+  'Portland Trail Blazers':{awayDates:['2027-01-04'],city:'Portland',arena:'Moda Center',primary:'#E03A3E'},
+  'Atlanta Hawks':{awayDates:['2027-01-22', '2027-04-06'],city:'Atlanta',arena:'State Farm Arena',primary:'#E03A3E'},
+  'Utah Jazz':{awayDates:['2026-12-30'],city:'Salt Lake City',arena:'Delta Center',primary:'#4B2D83'},
+  'Denver Nuggets':{awayDates:['2027-01-02'],city:'Denver',arena:'Ball Arena',primary:'#0E2240'},
+  'Dallas Mavericks':{awayDates:['2027-03-04'],city:'Dallas',arena:'American Airlines Center',primary:'#002B5E'},
+  'Toronto Raptors':{awayDates:['2026-11-15', '2026-11-17'],city:'Toronto',arena:'Scotiabank Arena',primary:'#CE1141'},
+  'Philadelphia 76ers':{awayDates:['2026-10-30', '2027-02-11'],city:'Philadelphia',arena:'Xfinity Mobile Arena',primary:'#ED174C'},
+  'Sacramento Kings':{awayDates:['2027-01-08'],city:'Sacramento',arena:'Golden 1 Center',primary:'#5A2D81'},
+  'New Orleans Pelicans':{awayDates:['2026-12-16'],city:'New Orleans',arena:'Smoothie King Center',primary:'#C8102E'},
+  'Boston Celtics':{awayDates:['2026-10-23', '2027-01-13'],city:'Boston',arena:'TD Garden',primary:'#007A33'},
+  'Indiana Pacers':{awayDates:['2026-11-13'],city:'Indianapolis',arena:'Gainbridge Fieldhouse',primary:'#002D62'}
  };
- const config={durations:[3,3,5,6,7,8,3],source:'Resale asking prices',methodology:'Medians of resale asking prices across each whole arena rather than completed sales, taken from different games with seats not matched',teams,...(scope.MSG_ARENA_CONFIG||{})};
+ // Knicks' game(s) at the opposing arena, shown on the opposing ticket where the date normally sits.
+ const mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ function awayDatesText(list){
+  const d=(list||[]).map(x=>{const [y,m,day]=x.split('-').map(Number);return {y,m:m-1,day};});
+  if(!d.length)return '';
+  if(d.length===1)return mo[d[0].m]+' '+d[0].day+', '+d[0].y;
+  const [a,b]=d;
+  if(a.y===b.y&&a.m===b.m)return mo[a.m]+' '+a.day+' & '+b.day+', '+a.y;
+  if(a.y===b.y)return mo[a.m]+' '+a.day+' & '+mo[b.m]+' '+b.day+', '+a.y;
+  return mo[a.m]+' '+a.day+', '+a.y+' & '+mo[b.m]+' '+b.day+', '+b.y;
+ }
+ const config={durations:[3,3,5,5,7,8,3],source:'Resale asking prices',methodology:'Medians of resale asking prices across each whole arena rather than completed sales, taken from different games with seats not matched',teams,...(scope.MSG_ARENA_CONFIG||{})};
  const scenarios={slight:{label:'Slight premium',ticketPrice:275,opponentArenaMedianPrice:250},multiple:{label:'3.6× the price',ticketPrice:900,opponentArenaMedianPrice:250},extreme:{label:'Large premium',ticketPrice:40000,opponentArenaMedianPrice:250},cheaper:{label:'MSG costs less',ticketPrice:150,opponentArenaMedianPrice:250},equal:{label:'Equal prices',ticketPrice:250,opponentArenaMedianPrice:250},missing:{label:'Missing comparison',ticketPrice:900,opponentArenaMedianPrice:null}};
  const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0,norm=s=>String(s||'').trim().toLowerCase();
  function calculate(msg,other){if(!positive(msg)||!positive(other))return {valid:false};const ratio=msg/other,difference=msg-other,premium=difference/other*100,max=Math.max(msg,other);if(![ratio,difference,premium].every(Number.isFinite))return {valid:false};return {valid:true,ratio,difference,premium,msgFraction:msg/max,otherFraction:other/max,direction:difference>0?'more':difference<0?'less':'equal'};}
@@ -57,7 +68,7 @@
  }
  // How many times the pricier ticket costs the cheaper one, from unrounded medians. One decimal.
  const moreText=(a,b)=>(Math.max(a,b)/Math.min(a,b)).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'×';
- const api={config,scenarios,calculate,buildRows,describe,ratioText,moreText};if(typeof module!=='undefined'){module.exports=api;return;}scope.MSG_ARENA=api;
+ const api={awayDatesText,config,scenarios,calculate,buildRows,describe,ratioText,moreText};if(typeof module!=='undefined'){module.exports=api;return;}scope.MSG_ARENA=api;
  const ease=x=>scope.MSG_NARRATIVE.ease(x);
  let view=null;
  const adapter={prepare(row,slots){
@@ -69,7 +80,7 @@
   slots.copy.innerHTML='<div class="arena-intro"><div class="story-kicker">HOME COURT, DIFFERENT PRICE</div><h2 class="story-question"></h2></div><article class="opponent-ticket"><div class="ticket-paper"><div class="ticket-head arena-name"></div><div class="ticket-main"><h2 class="ticket-matchup arena-team">New York Knicks @ <span class="arena-team-name"></span></h2><div class="ticket-date arena-city"></div><div class="ticket-section"><span>ALL SECTIONS</span></div><div class="ticket-price arena-price"></div><p class="ticket-category">Median Asking Price for This Matchup</p></div><div class="ticket-stub"><span>ADMIT ONE</span><span class="ticket-barcode" aria-hidden="true"></span></div></div></article>';
   const q=s=>slots.copy.querySelector(s);
   q('.story-question').textContent='What does a typical ticket cost at '+arena+'?';
-  q('.arena-name').textContent=arena.toUpperCase();q('.arena-team-name').textContent=row.opponent;q('.arena-team-name').style.color=(scope.MSG_TEAM_COLORS&&scope.MSG_TEAM_COLORS.colorFor(row.opponent))||color;q('.arena-city').textContent=row.opponentCity||team.city||'';
+  q('.arena-name').textContent=arena.toUpperCase();q('.arena-team-name').textContent=row.opponent;q('.arena-team-name').style.color=(scope.MSG_TEAM_COLORS&&scope.MSG_TEAM_COLORS.colorFor(row.opponent))||color;q('.arena-city').textContent=awayDatesText(team.awayDates)||row.opponentCity||team.city||'';
   q('.arena-price').textContent=d.result.valid?fmt(row.opponentArenaMedianPrice):'Unavailable';q('.arena-price').classList.toggle('arena-missing',!d.result.valid);
   q('.opponent-ticket').style.setProperty('--opponent-color',color);
   slots.takeaway.innerHTML='<div class="arena-bars"><div class="arena-col msg"><div class="arena-track"><i></i></div><div class="arena-badge"><strong></strong><span>more expensive</span></div></div><div class="arena-col other"><div class="arena-track"><i></i></div><div class="arena-badge"><strong></strong><span>more expensive</span></div></div></div>';
@@ -86,13 +97,14 @@
   view={result:d.result,rows:[t('.msg i'),t('.other i')],show,badges};
  },render(row,s,slots){
   if(!view)return;
-  const enter=s.index<3?0:s.index===3?ease((s.progress-.35)/.65):1,exit=1-s.exit,show=s.index<4?0:s.index===4?ease(Math.min(1,s.progress*4)):exit;
-  slots.copy.style.opacity=s.index>=3?exit:0;slots.copy.querySelector('.arena-intro').style.opacity=s.index===3?1-ease(s.progress/.35):0;
+  const c=x=>Math.max(0,Math.min(1,x));
+  // Phase 3 is the question alone. Phase 4: the opposing ticket slides in, then both bars fill. Phase 5: the label.
+  const enter=s.index<4?0:s.index===4?ease(c(s.progress/.3)):1,exit=1-s.exit,show=s.index<4?0:s.index===4?ease(c((s.progress-.2)/.2)):exit,bar=s.index<4?0:s.index===4?ease(c((s.progress-.3)/.7)):1,label=s.index<5?0:s.index===5?ease(c(s.progress*2.5)):1;
+  slots.copy.style.opacity=s.index>=3?exit:0;slots.copy.querySelector('.arena-intro').style.opacity=s.index===3?ease(c(s.progress*5))*(1-ease(c((s.progress-.85)/.15))):0;
   const ticket=slots.copy.querySelector('.opponent-ticket');ticket.style.opacity=enter;ticket.style.transform='translateX('+((1-enter)*15)+'vw) rotate('+((1-enter)*5)+'deg)';
   slots.takeaway.style.opacity=show;slots.footer.style.opacity=s.index>=3?exit:0;
-  // Static bars: set to their final proportions once, they only fade in and out with the takeaway.
-  const r=view.result;view.rows[0].style.transform='scaleX('+(r.valid?r.msgFraction:0)+')';view.rows[1].style.transform='scaleX('+(r.valid?r.otherFraction:0)+')';
-  view.badges.forEach((el,i)=>{el.style.opacity=i===view.show?1:0;});
+  const r=view.result;view.rows[0].style.transform='scaleX('+(r.valid?r.msgFraction*bar:0)+')';view.rows[1].style.transform='scaleX('+(r.valid?r.otherFraction*bar:0)+')';
+  view.badges.forEach((el,i)=>{el.style.opacity=i===view.show?label:0;});
  },reset(){document.body.classList.remove('arena-story');view=null;}};
  scope.MSG_COMPARISON_ADAPTERS={...(scope.MSG_COMPARISON_ADAPTERS||{}),opponent_arena:adapter};
 })(typeof window!=='undefined'?window:globalThis);
