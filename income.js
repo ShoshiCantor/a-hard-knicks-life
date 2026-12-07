@@ -1,6 +1,6 @@
 "use strict";
 (function(scope){
- const config={annualIncome:83778,referenceYear:2025,source:'U.S. Census Bureau, American Community Survey',incomeLabel:'NYC median household income',provisional:true,annualThresholdMonths:3,durations:[6,3,5,8,10,8,3],...(scope.MSG_INCOME_CONFIG||{})};
+ const config={annualIncome:83778,referenceYear:2025,source:'U.S. Census Bureau, American Community Survey',incomeLabel:'NYC median household income',provisional:true,annualThresholdMonths:3,durations:[6,3,5,5,10,8,3],...(scope.MSG_INCOME_CONFIG||{})};
  function calculate(price,progress=1,annual=config.annualIncome){
   if(!Number.isFinite(price)||price<=0||!Number.isFinite(annual)||annual<=0)throw Error('Income and ticket price must be positive');
   const monthly=annual/12,p=Math.max(0,Math.min(1,progress)),spent=price*p,months=price/monthly,annualMode=months>=config.annualThresholdMonths;
@@ -23,7 +23,7 @@
   rowData=calculate(row.ticketPrice,1,row.annualHouseholdIncome||config.annualIncome);
   model=stacks(row.ticketPrice,rowData.monthly,Math.min(.43*innerWidth,850),.46*innerHeight);
   const value=Math.round(model.value/100)*100,within=row.ticketPrice<=model.blue*model.value;
-  slots.copy.innerHTML=symbol+'<div class="story-kicker"></div><div class="income-intro"><h2 class="story-question income-question">How big of a financial burden is buying a single ticket?</h2><div class="wage-benchmark"></div></div><div class="income-visual"><div class="income-stacks" role="img"></div><div class="income-legend"><span><i class="sw blue"></i>'+(model.blue===7?'7 stacks = one month of median household income':'One month of median household income')+'</span><span class="legend-extra"><i class="sw orange"></i></span><span>1 stack ≈ '+money(value).replace('.00','')+'</span></div></div>';
+  slots.copy.innerHTML=symbol+'<div class="story-kicker"></div><div class="income-intro"><h2 class="story-question income-question">How big of a financial burden is buying a single ticket?</h2><div class="wage-benchmark"></div></div><div class="income-visual"><div class="income-stacks" role="img"></div><div class="income-legend"><span><svg class="key-stack"><use href="#incomeStack"/></svg>= '+money(value).replace('.00','')+'</span><span><i class="sw blue"></i>One month of household income = '+model.blue+' stacks</span><span class="legend-extra"><i class="sw orange"></i></span></div></div>';
   slots.copy.querySelector('.story-kicker').textContent=row.illustrative?'ILLUSTRATIVE PRICE FOR DEVELOPMENT PREVIEW':'IT’S A HARD KNICKS LIFE!';
   slots.copy.querySelector('.wage-benchmark').textContent='NYC MEDIAN HOUSEHOLD INCOME: '+money(rowData.annual).replace('.00','')+'/YEAR';
   const grid=slots.copy.querySelector('.income-stacks');grid.style.setProperty('--cols',model.cols);
