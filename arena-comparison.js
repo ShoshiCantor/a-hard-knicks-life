@@ -56,7 +56,7 @@
   return {result,ratio:shown,headline:'the price for one night at the Garden',detail:diff+' more than the '+arena+' median, a '+pct+' premium'};
  }
  // How many times the pricier ticket costs the cheaper one, from unrounded medians. One decimal.
- const moreText=(a,b)=>'×'+(Math.max(a,b)/Math.min(a,b)).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const moreText=(a,b)=>(Math.max(a,b)/Math.min(a,b)).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'×';
  const api={config,scenarios,calculate,buildRows,describe,ratioText,moreText};if(typeof module!=='undefined'){module.exports=api;return;}scope.MSG_ARENA=api;
  const ease=x=>scope.MSG_NARRATIVE.ease(x);
  let view=null;
@@ -86,13 +86,13 @@
   view={result:d.result,rows:[t('.msg i'),t('.other i')],show,badges};
  },render(row,s,slots){
   if(!view)return;
-  const enter=s.index<3?0:s.index===3?ease((s.progress-.35)/.65):1,exit=1-s.exit,bar=s.index<4?0:s.index===4?ease(s.progress/.7):1,swap=s.index<5?0:s.index===5?ease(s.progress*2.5):1;
+  const enter=s.index<3?0:s.index===3?ease((s.progress-.35)/.65):1,exit=1-s.exit,show=s.index<4?0:s.index===4?ease(Math.min(1,s.progress*4)):exit;
   slots.copy.style.opacity=s.index>=3?exit:0;slots.copy.querySelector('.arena-intro').style.opacity=s.index===3?1-ease(s.progress/.35):0;
   const ticket=slots.copy.querySelector('.opponent-ticket');ticket.style.opacity=enter;ticket.style.transform='translateX('+((1-enter)*15)+'vw) rotate('+((1-enter)*5)+'deg)';
-  slots.takeaway.style.opacity=s.index>=4?exit:0;slots.footer.style.opacity=s.index>=3?exit:0;
-  // Each bar fills in proportion to the higher price; the label fades in once they are full.
-  const r=view.result;view.rows[0].style.transform='scaleX('+(r.valid?r.msgFraction*bar:0)+')';view.rows[1].style.transform='scaleX('+(r.valid?r.otherFraction*bar:0)+')';
-  view.badges.forEach((el,i)=>{el.style.opacity=i===view.show?swap:0;});
+  slots.takeaway.style.opacity=show;slots.footer.style.opacity=s.index>=3?exit:0;
+  // Static bars: set to their final proportions once, they only fade in and out with the takeaway.
+  const r=view.result;view.rows[0].style.transform='scaleX('+(r.valid?r.msgFraction:0)+')';view.rows[1].style.transform='scaleX('+(r.valid?r.otherFraction:0)+')';
+  view.badges.forEach((el,i)=>{el.style.opacity=i===view.show?1:0;});
  },reset(){document.body.classList.remove('arena-story');view=null;}};
  scope.MSG_COMPARISON_ADAPTERS={...(scope.MSG_COMPARISON_ADAPTERS||{}),opponent_arena:adapter};
 })(typeof window!=='undefined'?window:globalThis);
