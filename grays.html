@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projector Backgrounds</title>
+<link rel="stylesheet" href="shoshi.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:'Arial Narrow',Arial,sans-serif;color:#fff;background:#111}
+.top{padding:20px 24px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.top h1{font:400 clamp(26px,3vw,44px) 'New Amsterdam',sans-serif;margin:0;letter-spacing:.02em}
+.top p{margin:0;color:#bbb;font-size:15px;max-width:72ch}
+h2{font:400 clamp(20px,2vw,30px) 'New Amsterdam',sans-serif;letter-spacing:.03em;margin:22px 24px 0;color:#ddd}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:10px 24px 8px}
+.sw{position:relative;aspect-ratio:4/3;border:0;border-radius:6px;cursor:pointer;text-align:left;padding:10px;font:inherit;display:flex;flex-direction:column;justify-content:space-between;outline-offset:3px}
+.sw:focus-visible{outline:3px solid #f58426}
+.sw.current{box-shadow:0 0 0 3px #f58426}
+.sw b{font:400 22px 'New Amsterdam',sans-serif;letter-spacing:.03em}
+.sw small{font-size:13px;opacity:.9}
+.sw .tag{position:absolute;top:8px;right:8px;font-size:11px;background:#f58426;color:#111;padding:2px 6px;border-radius:3px;font-weight:700}
+footer{height:32px}
+/* Full-screen preview of one background, laid out like the exhibition header and labels. */
+#preview{position:fixed;inset:0;display:none}
+#preview.on{display:block}
+.pv-head{position:absolute;left:13.3vw;top:4vh;font:400 clamp(26px,3.2vw,60px)/1.05 'New Amsterdam',sans-serif}
+.pv-head span{display:block}
+.pv-count{position:absolute;right:13.3vw;top:4vh;font:400 clamp(28px,3.1vw,50px)/1 'New Amsterdam',sans-serif}
+.pv-hex{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center}
+.pv-hex b{display:block;font:400 clamp(60px,11vw,200px)/1 'New Amsterdam',sans-serif;letter-spacing:.02em}
+.pv-hex span{font-size:clamp(16px,1.6vw,28px)}
+.pv-label{position:absolute;left:13.3vw;top:58vh;width:22vw;background:linear-gradient(90deg,#fffffff5,#ffffffb3);color:#006bb6;border-top:2px solid currentColor;padding:8px 10px}
+.pv-label small{display:block;font-size:clamp(11px,1vw,19px);font-weight:700}
+.pv-label strong{display:block;font:400 clamp(26px,3.2vw,62px) 'New Amsterdam',sans-serif}
+.pv-label.high{left:auto;right:13.3vw;color:#b94709}
+.pv-legend{position:absolute;left:13.3vw;right:13.3vw;bottom:6vh}
+.pv-legend>div:first-child{font:400 clamp(17px,2.5vw,40px)/1.2 'New Amsterdam',sans-serif;margin-bottom:5px}
+.pv-scale{height:clamp(10px,1.3vw,21px);border-radius:3px;background:linear-gradient(90deg,#2445a7,#168cc7,#20cbb0,#9cdd58,#f8df48,#f38936,#e3423c,#a81765)}
+.pv-ticks{display:flex;justify-content:space-between;margin-top:10px;font:clamp(12px,1.35vw,24px) 'Archivo Black',sans-serif}
+#preview.dark-text .pv-ticks{color:#ff8d28}
+.pv-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px;opacity:0;transition:opacity .3s}
+#preview:hover .pv-bar,.pv-bar:focus-within{opacity:1}
+.pv-bar a,.pv-bar button{font:14px Arial,sans-serif;color:#fff;background:#000b;border:1px solid #fff6;border-radius:5px;padding:9px 13px;cursor:pointer;text-decoration:none}
+@media(max-width:600px){.top{padding:16px}h2{margin:18px 16px 0}.grid{padding:8px 16px;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.pv-label{width:38vw;top:62vh}}
+</style>
+</head>
+<body>
+<div id="list">
+ <div class="top"><h1>Projector backgrounds</h1><p>Click a color to fill the wall with it (arrow keys step through every option in order, F for full screen, Esc to come back). From there, “Open visualization” runs the real piece in that color. On light colors the text switches to dark automatically, as it will in the piece. Orange outline = the current default #AEA693.</p></div>
+ <div id="groups"></div>
+ <footer></footer>
+</div>
+<div id="preview" aria-live="polite">
+ <div class="pv-head"><span id="pvTeam">Orlando Magic</span><span>@ New York Knicks</span><span>Oct 25, 2026</span></div>
+ <div class="pv-count">2/41</div>
+ <div class="pv-hex"><b id="pvHex"></b><span id="pvNote"></span></div>
+ <div class="pv-label"><small>Lowest observed price</small><strong>$140.00</strong></div>
+ <div class="pv-label high"><small>Highest observed premium price</small><strong>$67,975.76</strong></div>
+ <div class="pv-legend"><div>Representative section median prices</div><div class="pv-scale"></div><div class="pv-ticks"><span>$200</span><span>$500</span><span>$1k</span><span>$2k</span><span>$5k</span><span>$12k</span></div></div>
+ <div class="pv-bar"><button id="prev">← Previous</button><a id="open" href="#">Open visualization in this color</a><button id="next">Next →</button><button id="full">Full screen</button><button id="back">All colors</button></div>
+</div>
+<script>
+const groups=[
+ ['Whites',['FFFFFF','FCFCFC','FAFAFA','F7F7F7','F5F5F5','F2F2F2']],
+ ['Warm whites & ivories',['FFFFFA','FFFFF5','FFFFF0','FFFEF2','FFFDF0','FFFCEB','FCFAF2','FAF8EF','FAF6EB','F8F4E8']],
+ ['Creams & pale yellows',['FFFBE6','FFF9DB','FFF8DC','FFF6D1','FFF4C7','FFF1BA','FDF0C2','FCEDB5','FAEAA8','F8E79B','F5E28C','F2DD7E']],
+ ['Beiges & parchment',['F7F1E3','F5EDDA','F2EAD3','EFE6CC','EDE3C4','EAE0BD','E8DCB5','E4D6AB','E0D0A0','DCCB97']],
+ ['Light grays',['EEEEEE','E8E8E8','E2E2E2','DCDCDC','D6D6D6','D0D0D0','CACACA','C4C4C4','BEBEBE','B8B8B8']],
+ ['Warm (yellowish) grays',['EDEAE0','E5E1D5','DDD8CA','D4CFBF','CBC5B4','C2BBA9','B8B19E','AEA693','A49C88','9A927E','90887D','867E70','7C7464','716A5A','676051','5C5648']],
+ ['Cool grays',['ECEEF1','E1E5EA','D5DAE0','C9CFD6','BCC3CB','AFB7C0','A2AAB4','959EA8','89929C','7C8690','6F7984','636C77']],
+ ['Mid & dark grays',['ACACAC','A0A0A0','949494','888888','7C7C7C','707070','636363','585858','4C4C4C','404040','343434','282828','1C1C1C']]
+];
+// Pick white or near-black text, whichever has more contrast (WCAG), same rule as the piece.
+const lin=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);};
+const lum=h=>{const n=parseInt(h,16);return .2126*lin(n>>16)+.7152*lin(n>>8&255)+.0722*lin(n&255);};
+const textFor=h=>{const L=lum(h),w=1.05/(L+.05),d=(L+.05)/.0566;return d>w?{dark:true,ratio:d}:{dark:false,ratio:w};};
+const all=[];const root=document.getElementById('groups');
+for(const [title,colors] of groups){const h2=document.createElement('h2');h2.textContent=title;const grid=document.createElement('div');grid.className='grid';root.append(h2,grid);
+ for(const h of colors){const i=all.length;all.push(h);const t=textFor(h),b=document.createElement('button');b.className='sw'+(h==='AEA693'?' current':'');b.style.background='#'+h;b.style.color=t.dark?'#111':'#fff';
+  b.innerHTML='<b>#'+h+'</b><small>'+(t.dark?'Dark':'White')+' text '+t.ratio.toFixed(1)+':1'+(t.ratio<4.5?' · faint':'')+'</small>'+(h==='AEA693'?'<span class="tag">CURRENT</span>':'');
+  b.onclick=()=>show(i);grid.append(b);}}
+let index=all.indexOf('AEA693');const pv=document.getElementById('preview');
+function show(i){index=(i+all.length)%all.length;const h=all[index],t=textFor(h);
+ pv.style.background='#'+h;pv.style.color=t.dark?'#111':'#fff';pv.classList.toggle('dark-text',t.dark);pv.classList.add('on');document.getElementById('list').hidden=true;
+ document.getElementById('pvTeam').style.color=t.dark?'#0077c0':'';
+ document.getElementById('pvHex').textContent='#'+h;
+ document.getElementById('pvNote').textContent=(t.dark?'Dark':'White')+' text contrast '+t.ratio.toFixed(1)+':1'+(t.ratio<4.5?' (text may look faint)':'');
+ document.getElementById('open').href='index.html?bg='+h.toLowerCase();}
+function back(){pv.classList.remove('on');document.getElementById('list').hidden=false;}
+document.getElementById('prev').onclick=()=>show(index-1);document.getElementById('next').onclick=()=>show(index+1);document.getElementById('back').onclick=back;
+document.getElementById('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});};
+document.addEventListener('keydown',e=>{if(!pv.classList.contains('on'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();show(index-1);}else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();show(index+1);}else if(e.key==='Escape')back();else if(e.key.toLowerCase()==='f')document.getElementById('full').click();});
+</script>
+</body>
+</html>

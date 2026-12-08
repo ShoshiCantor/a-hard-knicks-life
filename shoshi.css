@@ -13,3 +13,18 @@
 .ticks span{top:0;bottom:auto!important;transform:translateX(-50%)}
 body.story-active .shoshi-matchup,body.story-active .game-counter{opacity:var(--arena-ui,1)}
 @media(max-width:700px){.shoshi-matchup{left:7vw;font-size:26px}.game-counter{right:7vw;font-size:28px}.legend{left:7vw;width:86vw;bottom:8vh}.shoshi-legend-title{font-size:16px}.ticks{font-size:11px}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}}
+
+/* Dark backgrounds: text that sits directly on the background is white.
+   Light backgrounds (html.light-bg, including the default #AEA693) keep the original dark and colored text.
+   Tickets, price annotations and the section callout keep their own light backgrounds and dark text. */
+html:not(.light-bg){color:#fff}
+html:not(.light-bg) :is(.shoshi-matchup,.game-counter,.shoshi-legend-title,.ticks,#status){color:#fff}
+html:not(.light-bg) #shoshiOpponent{color:#fff!important}
+html:not(.light-bg) #story{color:#fff}
+#story .ticket-paper{color:#111}
+html:not(.light-bg) :is(.story-kicker,.earnings,.takeaway-category,.story-footer,.arena-badge,.arena-badge.note){color:#fff}
+html:not(.light-bg) .income-legend .key-stack{color:#fff}
+
+/* Video export (?capture=1): no on-screen controls, no time-based CSS transitions. */
+html.capture #controls,html.capture #storyDev{display:none!important}
+html.capture *,html.capture *:before,html.capture *:after{transition:none!important;animation:none!important}
