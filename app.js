@@ -9,6 +9,10 @@ const dateFmt=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'
 function positive(x){return typeof x==='number' && Number.isFinite(x) && x>0;}
 const normalize=SCALE.normalize;
 function smooth(x){return x*x*(3-2*x);}
+// Background: warm gray #AEA693 by default; ?bg=RRGGBB tries another shade (see grays.html).
+const BG=(()=>{const v=new URLSearchParams(location.search).get('bg');return /^[0-9a-f]{6}$/i.test(v||'')?'#'+v:'#aea693';})();document.documentElement.style.setProperty('--bg',BG);
+// Light backgrounds get dark text (whichever of white or near-black text has more contrast).
+{const lin=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);},n=parseInt(BG.slice(1),16),L=.2126*lin(n>>16)+.7152*lin(n>>8&255)+.0722*lin(n&255);document.documentElement.classList.toggle('light-bg',(L+.05)/.0566>1.05/(L+.05));}
 const N=window.MSG_NARRATIVE;
 const arenaBuild=window.MSG_ARENA.buildRows(window.MSG_ARENA_ASSIGNMENTS||[],window.MSG_ARENA_SOURCE||[],priceReport);
 const comparisonJoin=N.join(games,[...(window.MSG_COMPARISONS||[]),...arenaBuild.rows],anchors);
@@ -83,7 +87,7 @@ function heatMaterial(){
 }
 function createScene(){
  renderer=new T.WebGLRenderer({canvas:document.getElementById('view'),antialias:true,alpha:false,powerPreference:'high-performance'});
- renderer.setClearColor('#ffffff');renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.NoToneMapping;
+ renderer.setClearColor(BG);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.NoToneMapping;
  scene=new T.Scene();root=new T.Group();scene.add(root);sectionMarker=new T.Mesh(new T.RingGeometry(.0022,.0031,48),new T.MeshBasicMaterial({color:0xf58426,transparent:true,depthTest:false,side:T.DoubleSide}));sectionMarker.renderOrder=100;sectionMarker.visible=false;scene.add(sectionMarker);
  // Match the first fixed-angle turntable, with Z remaining up throughout.
  camera=new T.OrthographicCamera(-.15,.15,.15,-.15,.001,10);camera.up.set(0,0,1);camera.position.set(.22,-.27,.25);camera.lookAt(0,0,.022);
@@ -178,6 +182,8 @@ function updateNarrative(s){
  priceMarkers.render(markerJoin.byGame.get(s.game),presence,r=>{const local=targetFor(r);if(!local)return null;const v=local.clone().applyAxisAngle(new T.Vector3(0,0,1),-s.angle).project(camera);return {x:(v.x+1)*viewW/2,y:(1-v.y)*viewH/2};});
  if(window.MSG_LIGHTING&&typeof window.MSG_LIGHTING.update==='function')window.MSG_LIGHTING.update(window.MSG_EXHIBITION_STATE);
 }
+// ?capture=1: a video exporter drives the clock frame by frame with MSG_CAPTURE(seconds).
+if(initial.get('capture')==='1'){document.documentElement.classList.add('capture');window.MSG_CAPTURE=t=>{running=false;elapsed=t;cancelAnimationFrame(frame);last=performance.now();render(last);cancelAnimationFrame(frame);return {total:timeline.total,game:stateAt(t).game};};window.MSG_CAPTURE_TOTAL=()=>timeline.total;}
 function render(now){const dt=(now-last)/1000;last=now;if(running&&!document.hidden)elapsed+=Math.max(0,dt);const s=stateAt(elapsed);root.rotation.z=-s.angle;uniforms.heatCurrent.value=fieldFor(s.game);uniforms.heatNext.value=fieldFor(s.next);uniforms.heatBlend.value=s.blend;updateLabels(s);
  // Layout uses the original camera so footer and counter do not wander during a zoom.
  camera.position.copy(baseCameraPosition);camera.zoom=1;camera.lookAt(baseTarget);camera.updateProjectionMatrix();updateOrbit(s);
